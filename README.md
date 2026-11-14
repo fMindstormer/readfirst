@@ -62,7 +62,8 @@ in the browser (local storage, the book in IndexedDB).
 Which words are worth learning is the rule below (learn every word met six times, then patch
 sentences that would need more than two hints), applied to what you know plus what you have met;
 the pages then hand those words out, at most 8 a page, by a min-cost flow that needs the fewest
-hints (see "Which page introduces which word" below). Some words worth learning never get a page and
+hints, counting the meanings that forgetting will bring back (see "Which page introduces which
+word" and "Planning with forgetting" below). Some words worth learning never get a page and
 stay hinted: 73 of 606 in Alice from 1,000 words, rare ones, left out so that frequent ones get the
 places (`app/test/check_pages.js` checks the pages, the per-page counts and the flow). A word with no meaning in the dictionary is never
 introduced. On top of the shared analysis, the app reads chapter headings written as a bare Roman
@@ -276,15 +277,17 @@ page limit:
 - **Larger:** it covers the next 60 pages, any word can be left for the pages after them, and it
   is redone every 30 pages.
 
-On the sample books this gets 92% to 100% of the exact plan's improvement over the greedy (the
-`app` rows of `bench/pages_results.json`), and plans a whole book in 6 to 82 ms. On long books
-the 60-page horizon costs more: 80% to 89% for Emma (639 pages) and 51% to 65% for Don Quijote
-(1,489 pages), in under a second for the whole book (`node bench/pages_long.js`).
+For words that are never forgotten (`memory` null, as in this section), this gets 92% to 100% of
+the exact plan's improvement over the greedy on the sample books (the `app` rows of
+`bench/pages_results.json`), and plans a whole book in 6 to 82 ms. On long books the 60-page horizon
+costs more: 80% to 89% for Emma (639 pages) and 51% to 65% for Don Quijote (1,489 pages), in under a
+second for the whole book (`node bench/pages_long.js`).
 
-The plan assumes that a word introduced once is understood from then on, which is what lets
-every number here be proven. Whether learners actually retain and recognise a word after one
-introduction in context is a separate, empirical question that only a study with learners can
-answer. The app no longer assumes it when it shows a page (below); the plan does, for now.
+Everything in this section assumes that a word introduced once is understood from then on, which is
+what lets every number here be proven. Whether learners actually retain and recognise a word after
+one introduction in context is a separate, empirical question that only a study with learners can
+answer. The app now plans and shows pages with a model of forgetting instead ("Remembering words"
+and "Planning with forgetting" below).
 
 ### Remembering words
 
@@ -331,9 +334,59 @@ tapping makes forgetting look rarer than it is: `--tap-rate` sets how often a la
 
 `app/test/check_fit.js` simulates readers whose memory differs from the app's (faster, slower,
 tapping 70% of lapses, reviewing cards), shows them pages as the app would, and checks that the fit
-finds their numbers: 25 of 26 true numbers fall inside their 95% ranges. One book from 1,000 words
-pins the starting half-life to about ±25% and what a meeting counts to about ±35% (Alice, 108 pages,
+finds their numbers: 24 of 26 true numbers fall inside their 95% ranges (one miss in 20 is
+allowed). One book from 1,000 words pins the starting half-life to about ±25% and what a meeting
+counts to within about a factor of 1.5 (Alice, 108 pages,
 about 1,000 observations; Marianela, 205 pages, about 2,300); what a lapse keeps stays loose.
+
+### Planning with forgetting
+
+Under the memory model, a word introduced on page p follows a fixed path if the reader never taps:
+each later page with it either shows its meaning again (recall below 0.5) or hides it, at the risk
+of a tap (1 - recall). That path depends only on the word and p. So the planner keeps its exact
+min-cost flow and changes only the gains: introducing word w on page p saves its tokens from p on,
+less a gloss for each page that shows its meaning again and the expected taps
+(`afterIntroduction` and `introductionPlan` in `app/engine.js`; gains rounded to 1/1000 of a gloss).
+With `memory` null the plans are the same as before, which keeps the section above and
+`bench/pages_results.json` valid. `check_pages.js` checks that the two ways of counting forgetting
+(by word along its path, by page in `simulate`) agree, and that the whole-book plan with forgetting
+saves at least as much as the plan without it and the greedy, on what it maximises.
+
+`node bench/forget_bench.js` (about 2 minutes, `bench/forget_results.json`) judges each plan by
+what the reader meets: hints, meanings shown again and expected taps, at 8 new words a page. Since
+the memory numbers are not fitted yet, it also judges by memories that forget faster (starting
+half-life 3 pages, meetings counting 0.15) and slower (12 pages, 0.6) than the plans assume:
+
+| Book / known | Greedy | Exact, without forgetting (shown again) | Exact, with forgetting (shown again) | Change | Faster | Slower | The app's plan |
+|---|---|---|---|---|---|---|---|
+| Marianela / 0 | 11,110 | 10,604 (2,370) | 10,366 (1,611) | -2.2% | -0.9% | +1.0% | -2.2% |
+| Marianela / 1,000 | 7,074 | 6,938 (2,312) | 6,682 (1,564) | -3.7% | -2.9% | -1.0% | -3.7% |
+| Candide / 0 | 7,378 | 7,031 (1,319) | 6,891 (869) | -2.0% | -1.0% | +1.2% | -1.9% |
+| Candide / 1,000 | 4,031 | 3,917 (1,274) | 3,781 (882) | -3.5% | -2.9% | -0.9% | -3.5% |
+| Die Verwandlung / 0 | 5,611 | 5,354 (285) | 5,302 (163) | -1.0% | -0.3% | +0.4% | -0.9% |
+| Die Verwandlung / 1,000 | 2,787 | 2,759 (489) | 2,717 (283) | -1.5% | -0.9% | +0.9% | -1.5% |
+| Alice / 0 | 5,014 | 4,685 (603) | 4,584 (370) | -2.2% | -0.7% | +1.0% | -2.0% |
+| Alice / 1,000 | 1,951 | 1,890 (598) | 1,837 (493) | -2.8% | -2.4% | -0.8% | -2.8% |
+| Emma / 0 | 18,842 | 18,040 (9,187) | 17,668 (8,395) | -2.1% | -0.3% | +0.8% | -2.0% |
+| Emma / 1,000 | 12,886 | 12,763 (7,932) | 12,654 (7,655) | -0.9% | -0.5% | +0.6% | -0.8% |
+| Don Quijote / 0 | 41,004 | 39,944 (24,150) | 39,225 (22,624) | -1.8% | -0.7% | +0.1% | -1.6% |
+| Don Quijote / 1,000 | 33,643 | 33,292 (21,599) | 32,928 (20,765) | -1.1% | -0.7% | -0.3% | -0.9% |
+
+"Change" is the plan with forgetting against the plan without, judged by the memory both plans were
+made for; "Faster" and "Slower", judged by the other memories; "The app's plan" is the rolling plan
+the app uses (with forgetting), against the exact plan without.
+
+- **Forgetting is a large part of what a reader meets.** Meanings shown again are over a quarter
+  of the total in Alice from 1,000 words and nearly two thirds in Don Quijote, whose words come back after
+  long gaps.
+- **Choosing the pages well recovers little of it**: 1% to 4% of the total, by cutting meanings
+  shown again by up to 43% while introducing some words later, so that they are hinted for longer.
+  Forgetting comes from the gaps between a word's pages, which no choice of its first page closes.
+- **The gain depends on the numbers being right.** Judged by a memory slower than the plan
+  assumes, the plan with forgetting is 1% better to 1.2% worse than the plan without. This is
+  why the numbers should be fitted (above) before the plan is trusted.
+- **The rolling plan loses at most 0.2 points to the exact one**, and plans and judges a whole book
+  in 31 ms (Alice from 1,000 words) to 1.1 s (Don Quijote from zero).
 
 ## Meanings
 
@@ -449,6 +502,7 @@ python -m bench.run             # the plan, ~4 min
 python -m bench.course_bench    # the course, ~30 s
 node bench/export_pages.js && python -m bench.pages_bench   # introductions on pages, ~45 min (needs app/data)
 node bench/pages_long.js        # the app's introductions on two long books, ~1 min
+node bench/forget_bench.js      # introductions with forgetting, six books, ~2 min (needs app/data)
 python web/build.py
 PYTHONPATH=. python web/build_reader.py
 ```

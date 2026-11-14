@@ -1,0 +1,1322 @@
+[
+ {
+  "book": "es-marianela",
+  "known": 0,
+  "pages": 205,
+  "perPage": 8,
+  "greedy": {
+   "app": {
+    "hints": 7762,
+    "shown": 2504,
+    "taps": 844,
+    "introduced": 1536,
+    "total": 11110,
+    "ms": 29
+   },
+   "faster": {
+    "hints": 7762,
+    "shown": 4410,
+    "taps": 1106,
+    "introduced": 1536,
+    "total": 13278,
+    "ms": 17
+   },
+   "slower": {
+    "hints": 7762,
+    "shown": 1201,
+    "taps": 632,
+    "introduced": 1536,
+    "total": 9595,
+    "ms": 15
+   }
+  },
+  "once": {
+   "app": {
+    "hints": 7338,
+    "shown": 2370,
+    "taps": 896,
+    "introduced": 1575,
+    "total": 10604,
+    "ms": 251
+   },
+   "faster": {
+    "hints": 7338,
+    "shown": 4348,
+    "taps": 1161,
+    "introduced": 1575,
+    "total": 12847,
+    "ms": 275
+   },
+   "slower": {
+    "hints": 7338,
+    "shown": 1036,
+    "taps": 668,
+    "introduced": 1575,
+    "total": 9042,
+    "ms": 261
+   }
+  },
+  "forget": {
+   "app": {
+    "hints": 7821,
+    "shown": 1611,
+    "taps": 934,
+    "introduced": 1640,
+    "total": 10366,
+    "ms": 750
+   },
+   "faster": {
+    "hints": 7821,
+    "shown": 3736,
+    "taps": 1178,
+    "introduced": 1640,
+    "total": 12735,
+    "ms": 727
+   },
+   "slower": {
+    "hints": 7821,
+    "shown": 718,
+    "taps": 590,
+    "introduced": 1640,
+    "total": 9129,
+    "ms": 738
+   }
+  },
+  "app": {
+   "app": {
+    "hints": 7845,
+    "shown": 1597,
+    "taps": 931,
+    "introduced": 1640,
+    "total": 10373,
+    "ms": 371
+   },
+   "faster": {
+    "hints": 7845,
+    "shown": 3710,
+    "taps": 1177,
+    "introduced": 1640,
+    "total": 12732,
+    "ms": 401
+   },
+   "slower": {
+    "hints": 7845,
+    "shown": 712,
+    "taps": 587,
+    "introduced": 1640,
+    "total": 9144,
+    "ms": 389
+   }
+  }
+ },
+ {
+  "book": "es-marianela",
+  "known": 1000,
+  "pages": 205,
+  "perPage": 8,
+  "greedy": {
+   "app": {
+    "hints": 4376,
+    "shown": 2272,
+    "taps": 426,
+    "introduced": 1355,
+    "total": 7074,
+    "ms": 12
+   },
+   "faster": {
+    "hints": 4376,
+    "shown": 3248,
+    "taps": 397,
+    "introduced": 1355,
+    "total": 8021,
+    "ms": 11
+   },
+   "slower": {
+    "hints": 4376,
+    "shown": 1339,
+    "taps": 419,
+    "introduced": 1355,
+    "total": 6134,
+    "ms": 12
+   }
+  },
+  "once": {
+   "app": {
+    "hints": 4183,
+    "shown": 2312,
+    "taps": 443,
+    "introduced": 1426,
+    "total": 6938,
+    "ms": 44
+   },
+   "faster": {
+    "hints": 4183,
+    "shown": 3290,
+    "taps": 412,
+    "introduced": 1426,
+    "total": 7885,
+    "ms": 45
+   },
+   "slower": {
+    "hints": 4183,
+    "shown": 1318,
+    "taps": 448,
+    "introduced": 1426,
+    "total": 5949,
+    "ms": 44
+   }
+  },
+  "forget": {
+   "app": {
+    "hints": 4670,
+    "shown": 1564,
+    "taps": 448,
+    "introduced": 1607,
+    "total": 6682,
+    "ms": 166
+   },
+   "faster": {
+    "hints": 4670,
+    "shown": 2572,
+    "taps": 415,
+    "introduced": 1607,
+    "total": 7657,
+    "ms": 171
+   },
+   "slower": {
+    "hints": 4670,
+    "shown": 840,
+    "taps": 381,
+    "introduced": 1607,
+    "total": 5891,
+    "ms": 167
+   }
+  },
+  "app": {
+   "app": {
+    "hints": 4670,
+    "shown": 1564,
+    "taps": 448,
+    "introduced": 1607,
+    "total": 6682,
+    "ms": 195
+   },
+   "faster": {
+    "hints": 4670,
+    "shown": 2572,
+    "taps": 415,
+    "introduced": 1607,
+    "total": 7657,
+    "ms": 203
+   },
+   "slower": {
+    "hints": 4670,
+    "shown": 840,
+    "taps": 381,
+    "introduced": 1607,
+    "total": 5891,
+    "ms": 177
+   }
+  }
+ },
+ {
+  "book": "fr-candide",
+  "known": 0,
+  "pages": 146,
+  "perPage": 8,
+  "greedy": {
+   "app": {
+    "hints": 5359,
+    "shown": 1414,
+    "taps": 605,
+    "introduced": 1120,
+    "total": 7378,
+    "ms": 43
+   },
+   "faster": {
+    "hints": 5359,
+    "shown": 2612,
+    "taps": 774,
+    "introduced": 1120,
+    "total": 8745,
+    "ms": 12
+   },
+   "slower": {
+    "hints": 5359,
+    "shown": 618,
+    "taps": 441,
+    "introduced": 1120,
+    "total": 6418,
+    "ms": 11
+   }
+  },
+  "once": {
+   "app": {
+    "hints": 5065,
+    "shown": 1319,
+    "taps": 647,
+    "introduced": 1137,
+    "total": 7031,
+    "ms": 138
+   },
+   "faster": {
+    "hints": 5065,
+    "shown": 2556,
+    "taps": 819,
+    "introduced": 1137,
+    "total": 8440,
+    "ms": 125
+   },
+   "slower": {
+    "hints": 5065,
+    "shown": 508,
+    "taps": 472,
+    "introduced": 1137,
+    "total": 6045,
+    "ms": 123
+   }
+  },
+  "forget": {
+   "app": {
+    "hints": 5355,
+    "shown": 869,
+    "taps": 667,
+    "introduced": 1167,
+    "total": 6891,
+    "ms": 419
+   },
+   "faster": {
+    "hints": 5355,
+    "shown": 2169,
+    "taps": 831,
+    "introduced": 1167,
+    "total": 8355,
+    "ms": 382
+   },
+   "slower": {
+    "hints": 5355,
+    "shown": 349,
+    "taps": 414,
+    "introduced": 1167,
+    "total": 6118,
+    "ms": 382
+   }
+  },
+  "app": {
+   "app": {
+    "hints": 5392,
+    "shown": 842,
+    "taps": 665,
+    "introduced": 1167,
+    "total": 6899,
+    "ms": 207
+   },
+   "faster": {
+    "hints": 5392,
+    "shown": 2128,
+    "taps": 832,
+    "introduced": 1167,
+    "total": 8352,
+    "ms": 211
+   },
+   "slower": {
+    "hints": 5392,
+    "shown": 334,
+    "taps": 410,
+    "introduced": 1167,
+    "total": 6136,
+    "ms": 215
+   }
+  }
+ },
+ {
+  "book": "fr-candide",
+  "known": 1000,
+  "pages": 146,
+  "perPage": 8,
+  "greedy": {
+   "app": {
+    "hints": 2484,
+    "shown": 1284,
+    "taps": 263,
+    "introduced": 993,
+    "total": 4031,
+    "ms": 7
+   },
+   "faster": {
+    "hints": 2484,
+    "shown": 1761,
+    "taps": 259,
+    "introduced": 993,
+    "total": 4504,
+    "ms": 8
+   },
+   "slower": {
+    "hints": 2484,
+    "shown": 757,
+    "taps": 260,
+    "introduced": 993,
+    "total": 3501,
+    "ms": 8
+   }
+  },
+  "once": {
+   "app": {
+    "hints": 2364,
+    "shown": 1274,
+    "taps": 279,
+    "introduced": 1029,
+    "total": 3917,
+    "ms": 23
+   },
+   "faster": {
+    "hints": 2364,
+    "shown": 1778,
+    "taps": 268,
+    "introduced": 1029,
+    "total": 4410,
+    "ms": 23
+   },
+   "slower": {
+    "hints": 2364,
+    "shown": 727,
+    "taps": 275,
+    "introduced": 1029,
+    "total": 3366,
+    "ms": 22
+   }
+  },
+  "forget": {
+   "app": {
+    "hints": 2614,
+    "shown": 882,
+    "taps": 285,
+    "introduced": 1137,
+    "total": 3781,
+    "ms": 81
+   },
+   "faster": {
+    "hints": 2614,
+    "shown": 1396,
+    "taps": 274,
+    "introduced": 1137,
+    "total": 4284,
+    "ms": 83
+   },
+   "slower": {
+    "hints": 2614,
+    "shown": 485,
+    "taps": 236,
+    "introduced": 1137,
+    "total": 3335,
+    "ms": 81
+   }
+  },
+  "app": {
+   "app": {
+    "hints": 2614,
+    "shown": 882,
+    "taps": 285,
+    "introduced": 1137,
+    "total": 3781,
+    "ms": 82
+   },
+   "faster": {
+    "hints": 2614,
+    "shown": 1396,
+    "taps": 274,
+    "introduced": 1137,
+    "total": 4284,
+    "ms": 81
+   },
+   "slower": {
+    "hints": 2614,
+    "shown": 485,
+    "taps": 236,
+    "introduced": 1137,
+    "total": 3335,
+    "ms": 80
+   }
+  }
+ },
+ {
+  "book": "de-die-verwandlung",
+  "known": 0,
+  "pages": 74,
+  "perPage": 8,
+  "greedy": {
+   "app": {
+    "hints": 4885,
+    "shown": 356,
+    "taps": 370,
+    "introduced": 592,
+    "total": 5611,
+    "ms": 16
+   },
+   "faster": {
+    "hints": 4885,
+    "shown": 928,
+    "taps": 526,
+    "introduced": 592,
+    "total": 6339,
+    "ms": 8
+   },
+   "slower": {
+    "hints": 4885,
+    "shown": 87,
+    "taps": 230,
+    "introduced": 592,
+    "total": 5202,
+    "ms": 7
+   }
+  },
+  "once": {
+   "app": {
+    "hints": 4676,
+    "shown": 285,
+    "taps": 393,
+    "introduced": 592,
+    "total": 5354,
+    "ms": 77
+   },
+   "faster": {
+    "hints": 4676,
+    "shown": 886,
+    "taps": 555,
+    "introduced": 592,
+    "total": 6117,
+    "ms": 71
+   },
+   "slower": {
+    "hints": 4676,
+    "shown": 44,
+    "taps": 232,
+    "introduced": 592,
+    "total": 4952,
+    "ms": 71
+   }
+  },
+  "forget": {
+   "app": {
+    "hints": 4730,
+    "shown": 163,
+    "taps": 409,
+    "introduced": 592,
+    "total": 5302,
+    "ms": 188
+   },
+   "faster": {
+    "hints": 4730,
+    "shown": 803,
+    "taps": 565,
+    "introduced": 592,
+    "total": 6098,
+    "ms": 184
+   },
+   "slower": {
+    "hints": 4730,
+    "shown": 26,
+    "taps": 214,
+    "introduced": 592,
+    "total": 4970,
+    "ms": 185
+   }
+  },
+  "app": {
+   "app": {
+    "hints": 4737,
+    "shown": 163,
+    "taps": 406,
+    "introduced": 592,
+    "total": 5306,
+    "ms": 162
+   },
+   "faster": {
+    "hints": 4737,
+    "shown": 798,
+    "taps": 563,
+    "introduced": 592,
+    "total": 6098,
+    "ms": 160
+   },
+   "slower": {
+    "hints": 4737,
+    "shown": 28,
+    "taps": 213,
+    "introduced": 592,
+    "total": 4978,
+    "ms": 156
+   }
+  }
+ },
+ {
+  "book": "de-die-verwandlung",
+  "known": 1000,
+  "pages": 74,
+  "perPage": 8,
+  "greedy": {
+   "app": {
+    "hints": 2131,
+    "shown": 490,
+    "taps": 166,
+    "introduced": 584,
+    "total": 2787,
+    "ms": 4
+   },
+   "faster": {
+    "hints": 2131,
+    "shown": 785,
+    "taps": 158,
+    "introduced": 584,
+    "total": 3074,
+    "ms": 5
+   },
+   "slower": {
+    "hints": 2131,
+    "shown": 250,
+    "taps": 147,
+    "introduced": 584,
+    "total": 2528,
+    "ms": 4
+   }
+  },
+  "once": {
+   "app": {
+    "hints": 2099,
+    "shown": 489,
+    "taps": 171,
+    "introduced": 586,
+    "total": 2759,
+    "ms": 12
+   },
+   "faster": {
+    "hints": 2099,
+    "shown": 788,
+    "taps": 162,
+    "introduced": 586,
+    "total": 3049,
+    "ms": 12
+   },
+   "slower": {
+    "hints": 2099,
+    "shown": 237,
+    "taps": 154,
+    "introduced": 586,
+    "total": 2490,
+    "ms": 12
+   }
+  },
+  "forget": {
+   "app": {
+    "hints": 2253,
+    "shown": 283,
+    "taps": 181,
+    "introduced": 592,
+    "total": 2717,
+    "ms": 38
+   },
+   "faster": {
+    "hints": 2253,
+    "shown": 600,
+    "taps": 168,
+    "introduced": 592,
+    "total": 3021,
+    "ms": 36
+   },
+   "slower": {
+    "hints": 2253,
+    "shown": 130,
+    "taps": 130,
+    "introduced": 592,
+    "total": 2513,
+    "ms": 37
+   }
+  },
+  "app": {
+   "app": {
+    "hints": 2253,
+    "shown": 283,
+    "taps": 181,
+    "introduced": 592,
+    "total": 2717,
+    "ms": 36
+   },
+   "faster": {
+    "hints": 2253,
+    "shown": 600,
+    "taps": 168,
+    "introduced": 592,
+    "total": 3021,
+    "ms": 38
+   },
+   "slower": {
+    "hints": 2253,
+    "shown": 130,
+    "taps": 130,
+    "introduced": 592,
+    "total": 2513,
+    "ms": 36
+   }
+  }
+ },
+ {
+  "book": "en-alice",
+  "known": 0,
+  "pages": 108,
+  "perPage": 8,
+  "greedy": {
+   "app": {
+    "hints": 3871,
+    "shown": 679,
+    "taps": 464,
+    "introduced": 794,
+    "total": 5014,
+    "ms": 15
+   },
+   "faster": {
+    "hints": 3871,
+    "shown": 1376,
+    "taps": 723,
+    "introduced": 794,
+    "total": 5970,
+    "ms": 8
+   },
+   "slower": {
+    "hints": 3871,
+    "shown": 235,
+    "taps": 295,
+    "introduced": 794,
+    "total": 4401,
+    "ms": 13
+   }
+  },
+  "once": {
+   "app": {
+    "hints": 3593,
+    "shown": 603,
+    "taps": 489,
+    "introduced": 814,
+    "total": 4685,
+    "ms": 93
+   },
+   "faster": {
+    "hints": 3593,
+    "shown": 1307,
+    "taps": 753,
+    "introduced": 814,
+    "total": 5653,
+    "ms": 95
+   },
+   "slower": {
+    "hints": 3593,
+    "shown": 184,
+    "taps": 303,
+    "introduced": 814,
+    "total": 4080,
+    "ms": 91
+   }
+  },
+  "forget": {
+   "app": {
+    "hints": 3711,
+    "shown": 370,
+    "taps": 503,
+    "introduced": 858,
+    "total": 4584,
+    "ms": 243
+   },
+   "faster": {
+    "hints": 3711,
+    "shown": 1154,
+    "taps": 746,
+    "introduced": 858,
+    "total": 5611,
+    "ms": 295
+   },
+   "slower": {
+    "hints": 3711,
+    "shown": 138,
+    "taps": 270,
+    "introduced": 858,
+    "total": 4119,
+    "ms": 294
+   }
+  },
+  "app": {
+   "app": {
+    "hints": 3715,
+    "shown": 376,
+    "taps": 498,
+    "introduced": 858,
+    "total": 4589,
+    "ms": 146
+   },
+   "faster": {
+    "hints": 3715,
+    "shown": 1142,
+    "taps": 746,
+    "introduced": 858,
+    "total": 5603,
+    "ms": 148
+   },
+   "slower": {
+    "hints": 3715,
+    "shown": 129,
+    "taps": 270,
+    "introduced": 858,
+    "total": 4114,
+    "ms": 149
+   }
+  }
+ },
+ {
+  "book": "en-alice",
+  "known": 1000,
+  "pages": 108,
+  "perPage": 8,
+  "greedy": {
+   "app": {
+    "hints": 1171,
+    "shown": 603,
+    "taps": 177,
+    "introduced": 509,
+    "total": 1951,
+    "ms": 6
+   },
+   "faster": {
+    "hints": 1171,
+    "shown": 891,
+    "taps": 191,
+    "introduced": 509,
+    "total": 2253,
+    "ms": 6
+   },
+   "slower": {
+    "hints": 1171,
+    "shown": 307,
+    "taps": 154,
+    "introduced": 509,
+    "total": 1632,
+    "ms": 5
+   }
+  },
+  "once": {
+   "app": {
+    "hints": 1113,
+    "shown": 598,
+    "taps": 179,
+    "introduced": 533,
+    "total": 1890,
+    "ms": 13
+   },
+   "faster": {
+    "hints": 1113,
+    "shown": 885,
+    "taps": 195,
+    "introduced": 533,
+    "total": 2193,
+    "ms": 11
+   },
+   "slower": {
+    "hints": 1113,
+    "shown": 300,
+    "taps": 158,
+    "introduced": 533,
+    "total": 1571,
+    "ms": 12
+   }
+  },
+  "forget": {
+   "app": {
+    "hints": 1165,
+    "shown": 493,
+    "taps": 179,
+    "introduced": 584,
+    "total": 1837,
+    "ms": 30
+   },
+   "faster": {
+    "hints": 1165,
+    "shown": 783,
+    "taps": 193,
+    "introduced": 584,
+    "total": 2141,
+    "ms": 30
+   },
+   "slower": {
+    "hints": 1165,
+    "shown": 249,
+    "taps": 145,
+    "introduced": 584,
+    "total": 1559,
+    "ms": 29
+   }
+  },
+  "app": {
+   "app": {
+    "hints": 1165,
+    "shown": 493,
+    "taps": 179,
+    "introduced": 584,
+    "total": 1837,
+    "ms": 31
+   },
+   "faster": {
+    "hints": 1165,
+    "shown": 783,
+    "taps": 193,
+    "introduced": 584,
+    "total": 2141,
+    "ms": 29
+   },
+   "slower": {
+    "hints": 1165,
+    "shown": 249,
+    "taps": 145,
+    "introduced": 584,
+    "total": 1559,
+    "ms": 29
+   }
+  }
+ },
+ {
+  "book": "en-emma",
+  "known": 0,
+  "pages": 639,
+  "perPage": 8,
+  "greedy": {
+   "app": {
+    "hints": 7685,
+    "shown": 9381,
+    "taps": 1776,
+    "introduced": 2580,
+    "total": 18842,
+    "ms": 56
+   },
+   "faster": {
+    "hints": 7685,
+    "shown": 15294,
+    "taps": 2397,
+    "introduced": 2580,
+    "total": 25376,
+    "ms": 46
+   },
+   "slower": {
+    "hints": 7685,
+    "shown": 5302,
+    "taps": 1291,
+    "introduced": 2580,
+    "total": 14278,
+    "ms": 39
+   }
+  },
+  "once": {
+   "app": {
+    "hints": 7028,
+    "shown": 9187,
+    "taps": 1825,
+    "introduced": 2616,
+    "total": 18040,
+    "ms": 1248
+   },
+   "faster": {
+    "hints": 7028,
+    "shown": 15316,
+    "taps": 2444,
+    "introduced": 2616,
+    "total": 24788,
+    "ms": 1229
+   },
+   "slower": {
+    "hints": 7028,
+    "shown": 5154,
+    "taps": 1321,
+    "introduced": 2616,
+    "total": 13503,
+    "ms": 1223
+   }
+  },
+  "forget": {
+   "app": {
+    "hints": 7409,
+    "shown": 8395,
+    "taps": 1864,
+    "introduced": 2702,
+    "total": 17668,
+    "ms": 3263
+   },
+   "faster": {
+    "hints": 7409,
+    "shown": 14832,
+    "taps": 2469,
+    "introduced": 2702,
+    "total": 24710,
+    "ms": 3267
+   },
+   "slower": {
+    "hints": 7409,
+    "shown": 4935,
+    "taps": 1270,
+    "introduced": 2702,
+    "total": 13614,
+    "ms": 3434
+   }
+  },
+  "app": {
+   "app": {
+    "hints": 8000,
+    "shown": 7809,
+    "taps": 1864,
+    "introduced": 2700,
+    "total": 17673,
+    "ms": 531
+   },
+   "faster": {
+    "hints": 8000,
+    "shown": 14245,
+    "taps": 2468,
+    "introduced": 2700,
+    "total": 24713,
+    "ms": 467
+   },
+   "slower": {
+    "hints": 8000,
+    "shown": 4427,
+    "taps": 1266,
+    "introduced": 2700,
+    "total": 13693,
+    "ms": 471
+   }
+  }
+ },
+ {
+  "book": "en-emma",
+  "known": 1000,
+  "pages": 639,
+  "perPage": 8,
+  "greedy": {
+   "app": {
+    "hints": 4039,
+    "shown": 7876,
+    "taps": 971,
+    "introduced": 1951,
+    "total": 12886,
+    "ms": 33
+   },
+   "faster": {
+    "hints": 4039,
+    "shown": 11287,
+    "taps": 920,
+    "introduced": 1951,
+    "total": 16246,
+    "ms": 35
+   },
+   "slower": {
+    "hints": 4039,
+    "shown": 4817,
+    "taps": 874,
+    "introduced": 1951,
+    "total": 9730,
+    "ms": 33
+   }
+  },
+  "once": {
+   "app": {
+    "hints": 3841,
+    "shown": 7932,
+    "taps": 990,
+    "introduced": 1966,
+    "total": 12763,
+    "ms": 175
+   },
+   "faster": {
+    "hints": 3841,
+    "shown": 11400,
+    "taps": 933,
+    "introduced": 1966,
+    "total": 16174,
+    "ms": 179
+   },
+   "slower": {
+    "hints": 3841,
+    "shown": 4806,
+    "taps": 893,
+    "introduced": 1966,
+    "total": 9540,
+    "ms": 176
+   }
+  },
+  "forget": {
+   "app": {
+    "hints": 4003,
+    "shown": 7655,
+    "taps": 996,
+    "introduced": 2010,
+    "total": 12654,
+    "ms": 619
+   },
+   "faster": {
+    "hints": 4003,
+    "shown": 11146,
+    "taps": 939,
+    "introduced": 2010,
+    "total": 16088,
+    "ms": 619
+   },
+   "slower": {
+    "hints": 4003,
+    "shown": 4722,
+    "taps": 875,
+    "introduced": 2010,
+    "total": 9600,
+    "ms": 606
+   }
+  },
+  "app": {
+   "app": {
+    "hints": 4687,
+    "shown": 6977,
+    "taps": 995,
+    "introduced": 2009,
+    "total": 12659,
+    "ms": 266
+   },
+   "faster": {
+    "hints": 4687,
+    "shown": 10467,
+    "taps": 938,
+    "introduced": 2009,
+    "total": 16092,
+    "ms": 253
+   },
+   "slower": {
+    "hints": 4687,
+    "shown": 4237,
+    "taps": 846,
+    "introduced": 2009,
+    "total": 9770,
+    "ms": 254
+   }
+  }
+ },
+ {
+  "book": "es-don-quijote",
+  "known": 0,
+  "pages": 1489,
+  "perPage": 8,
+  "greedy": {
+   "app": {
+    "hints": 13584,
+    "shown": 24305,
+    "taps": 3115,
+    "introduced": 5825,
+    "total": 41004,
+    "ms": 140
+   },
+   "faster": {
+    "hints": 13584,
+    "shown": 36454,
+    "taps": 4098,
+    "introduced": 5825,
+    "total": 54136,
+    "ms": 101
+   },
+   "slower": {
+    "hints": 13584,
+    "shown": 15721,
+    "taps": 2317,
+    "introduced": 5825,
+    "total": 31622,
+    "ms": 101
+   }
+  },
+  "once": {
+   "app": {
+    "hints": 12622,
+    "shown": 24150,
+    "taps": 3172,
+    "introduced": 5891,
+    "total": 39944,
+    "ms": 5130
+   },
+   "faster": {
+    "hints": 12622,
+    "shown": 36483,
+    "taps": 4161,
+    "introduced": 5891,
+    "total": 53266,
+    "ms": 6793
+   },
+   "slower": {
+    "hints": 12622,
+    "shown": 15357,
+    "taps": 2369,
+    "introduced": 5891,
+    "total": 30348,
+    "ms": 9360
+   }
+  },
+  "forget": {
+   "app": {
+    "hints": 13375,
+    "shown": 22624,
+    "taps": 3226,
+    "introduced": 6170,
+    "total": 39225,
+    "ms": 18958
+   },
+   "faster": {
+    "hints": 13375,
+    "shown": 35340,
+    "taps": 4190,
+    "introduced": 6170,
+    "total": 52905,
+    "ms": 16523
+   },
+   "slower": {
+    "hints": 13375,
+    "shown": 14700,
+    "taps": 2313,
+    "introduced": 6170,
+    "total": 30388,
+    "ms": 13588
+   }
+  },
+  "app": {
+   "app": {
+    "hints": 19659,
+    "shown": 16429,
+    "taps": 3221,
+    "introduced": 6136,
+    "total": 39309,
+    "ms": 1092
+   },
+   "faster": {
+    "hints": 19659,
+    "shown": 29161,
+    "taps": 4181,
+    "introduced": 6136,
+    "total": 53001,
+    "ms": 1107
+   },
+   "slower": {
+    "hints": 19659,
+    "shown": 9415,
+    "taps": 2182,
+    "introduced": 6136,
+    "total": 31256,
+    "ms": 1056
+   }
+  }
+ },
+ {
+  "book": "es-don-quijote",
+  "known": 1000,
+  "pages": 1489,
+  "perPage": 8,
+  "greedy": {
+   "app": {
+    "hints": 9962,
+    "shown": 21537,
+    "taps": 2144,
+    "introduced": 5220,
+    "total": 33643,
+    "ms": 90
+   },
+   "faster": {
+    "hints": 9962,
+    "shown": 29708,
+    "taps": 2364,
+    "introduced": 5220,
+    "total": 42034,
+    "ms": 90
+   },
+   "slower": {
+    "hints": 9962,
+    "shown": 14707,
+    "taps": 1805,
+    "introduced": 5220,
+    "total": 26474,
+    "ms": 88
+   }
+  },
+  "once": {
+   "app": {
+    "hints": 9509,
+    "shown": 21599,
+    "taps": 2184,
+    "introduced": 5271,
+    "total": 33292,
+    "ms": 963
+   },
+   "faster": {
+    "hints": 9509,
+    "shown": 29854,
+    "taps": 2408,
+    "introduced": 5271,
+    "total": 41771,
+    "ms": 925
+   },
+   "slower": {
+    "hints": 9509,
+    "shown": 14565,
+    "taps": 1857,
+    "introduced": 5271,
+    "total": 25931,
+    "ms": 904
+   }
+  },
+  "forget": {
+   "app": {
+    "hints": 9962,
+    "shown": 20765,
+    "taps": 2201,
+    "introduced": 5508,
+    "total": 32928,
+    "ms": 3743
+   },
+   "faster": {
+    "hints": 9962,
+    "shown": 29100,
+    "taps": 2416,
+    "introduced": 5508,
+    "total": 41478,
+    "ms": 3858
+   },
+   "slower": {
+    "hints": 9962,
+    "shown": 14059,
+    "taps": 1820,
+    "introduced": 5508,
+    "total": 25841,
+    "ms": 3756
+   }
+  },
+  "app": {
+   "app": {
+    "hints": 16206,
+    "shown": 14586,
+    "taps": 2196,
+    "introduced": 5484,
+    "total": 32988,
+    "ms": 694
+   },
+   "faster": {
+    "hints": 16206,
+    "shown": 22917,
+    "taps": 2409,
+    "introduced": 5484,
+    "total": 41532,
+    "ms": 711
+   },
+   "slower": {
+    "hints": 16206,
+    "shown": 8768,
+    "taps": 1696,
+    "introduced": 5484,
+    "total": 26670,
+    "ms": 755
+   }
+  }
+ }
+]

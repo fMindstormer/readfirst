@@ -29,22 +29,50 @@ for (const [lang, file] of Object.entries(BOOKS)) {
     const learned = R.rentOrBuyRule(units, occ, 6, 2);
     const met = new Set(), intro = R.introducer(doc, pages, learned, w => known.has(w) || met.has(w), 8);
     let maxNew = 0, total = 0;
+    const atApp = new Map();
     pages.forEach((pg, p) => {
       const fresh = intro(p);
       maxNew = Math.max(maxNew, fresh.length);
       const onPage = new Set([...R.pageSentences(doc, pg)].flatMap(s => R.wordsOf(s)));
       check(fresh.every(w => onPage.has(w) && !met.has(w) && !known.has(w)), `${file}: page ${p} introduces a word it lacks or one already met`);
-      fresh.forEach(w => met.add(w)); total += fresh.length;
+      fresh.forEach(w => { met.add(w); atApp.set(w, p); }); total += fresh.length;
     });
-    const sim = R.simulate(doc, pages, learned, known, 8);
-    check(sim.reduce((a, x) => a + x.introduced, 0) === total, `${file}: simulation and page walk disagree`);
-    const hints = sim.reduce((a, x) => a + x.hinted, 0);
-    const greedy = R.simulate(doc, pages, learned, known, 8, 0, new Set(), {greedy: true}).reduce((a, x) => a + x.hinted, 0);
+    const sim = R.simulate(doc, pages, learned, known, 8), sum = (a, k) => a.reduce((s, x) => s + x[k], 0);
+    check(sum(sim, "introduced") === total, `${file}: simulation and page walk disagree`);
+    // without forgetting, the plan needs no more hints than the greedy
+    const hints = sum(R.simulate(doc, pages, learned, known, 8, 0, new Set(), {memory: null}), "hinted");
+    const greedySim = R.simulate(doc, pages, learned, known, 8, 0, new Set(), {greedy: true}), greedy = sum(greedySim, "hinted");
     check(hints <= greedy, `${file}: the plan needs more hints (${hints}) than the greedy (${greedy})`);
+    // with forgetting: what each word costs after its introduction, two ways (afterIntroduction on
+    // its pages, simulate page by page), and the whole-book plan with forgetting is the best of the
+    // three plans on what it maximises
+    const counts = R.pageCounts(doc, pages), occOf = new Map();
+    counts.forEach((m, p) => { for (const [w, c] of m) if (learned.has(w) && !known.has(w)) { if (!occOf.has(w)) occOf.set(w, []); occOf.get(w).push([p, c]); } });
+    const objective = at => {
+      let v = 0, after = 0;
+      for (const [w, p] of at) {
+        const o = occOf.get(w), i = o.findIndex(([q]) => q === p), a = R.afterIntroduction(o, i, R.MEMORY);
+        v += o.slice(i).reduce((s, [, c]) => s + c, 0) - a.shown - a.taps; after += a.shown + a.taps;
+      }
+      return {v, after};
+    };
+    const greedyAt = new Map(), metG = new Set(), rem = R.occurrencesFrom(doc, pages, 0);
+    pages.forEach((pg, p) => {
+      for (const w of R.introductionsOn(doc, pg, learned, w => known.has(w) || metG.has(w), 8, rem)) { metG.add(w); greedyAt.set(w, p); }
+      for (const s of R.pageSentences(doc, pg)) for (const w of R.wordsOf(s)) rem.set(w, rem.get(w) - 1);
+    });
+    const plans = {once: R.introductionPlan(doc, pages, learned, w => known.has(w), 8, 0, Infinity, null),
+                   forget: R.introductionPlan(doc, pages, learned, w => known.has(w), 8, 0, Infinity)};
+    const app = objective(atApp), ob = {once: objective(plans.once), forget: objective(plans.forget), greedy: objective(greedyAt)};
+    check(Math.abs(app.after - sum(sim, "shown") - sum(sim, "taps")) < 1e-6, `${file}: forgetting costs ${app.after} by word, ${sum(sim, "shown") + sum(sim, "taps")} by page`);
+    check(ob.forget.v >= ob.once.v - plans.forget.size / 1000 && ob.forget.v >= ob.greedy.v - plans.forget.size / 1000,
+          `${file}: the plan with forgetting saves ${ob.forget.v.toFixed(1)}, without ${ob.once.v.toFixed(1)}, greedy ${ob.greedy.v.toFixed(1)}`);
+    const cost = a => Math.round(sum(a, "hinted") + sum(a, "shown") + sum(a, "taps"));
     const missed = [...learned].filter(w => !met.has(w) && !known.has(w)).length;
     const q = i => sim[Math.min(sim.length - 1, i)].known;
     console.log(`${file} from ${label}: ${pages.length} pages (median ${sizes[sizes.length >> 1]} words), at most ${maxNew} new words a page, `
-      + `${total} introduced of ${learned.size} worth learning (${missed} never get a free slot), ${hints} hints (greedy ${greedy}); words known: `
+      + `${total} introduced of ${learned.size} worth learning (${missed} never get a free slot), ${hints} hints without forgetting (greedy ${greedy}); `
+      + `with forgetting, hints + meanings shown again + taps ${cost(sim)} (plan without forgetting ${cost(R.simulate(doc, pages, learned, known, 8, 0, new Set(), {memory: null, judge: R.MEMORY}))}, greedy ${cost(greedySim)}); words known: `
       + `page 1 ${(100 * q(0)).toFixed(0)}%, page 20 ${(100 * q(19)).toFixed(0)}%, middle ${(100 * q(sim.length >> 1)).toFixed(0)}%, end ${(100 * q(sim.length - 1)).toFixed(0)}%`);
     check(maxNew <= 8, `${file}: more than 8 new words on a page`);
   }

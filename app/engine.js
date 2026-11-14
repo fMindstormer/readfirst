@@ -45,6 +45,7 @@
 
   const HORIZON = 60;                                      // pages introducer looks ahead in a large book
   const EXACT_ARCS = 10000;                                // word-page pairs up to which it plans the whole book
+  const GAIN_SCALE = 1000;                                 // gains with forgetting, in thousandths of a gloss
 
   // ------------------------------------------------------------- language data
   /** Language data as exported by app/build_data.py. */
@@ -710,26 +711,51 @@
     return COUNTS.get(pages);
   }
 
+  /** What a word still costs after it is introduced on page occ[i][0] (occ: its pages, [page,
+   * tokens], in order), with memory M, along the path its memory takes if the reader never taps
+   * (remember): each later page shows its meaning again (`shown`, a gloss) or hides it, at the risk
+   * of a tap (`taps`, 1 - recall there). */
+  function afterIntroduction(occ, i, M) {
+    let m = remember(undefined, occ[i][0], "i", M), shown = 0, taps = 0;
+    for (let k = i + 1; k < occ.length; k++) {
+      const q = occ[k][0], r = recall(m, q);
+      if (r < M.show) { shown++; m = remember(m, q, "h", M); }
+      else { taps += 1 - r; m = remember(m, q, "s", M); }
+    }
+    return {shown, taps};
+  }
+
   /** The words to introduce on each page from page `from` on: each word worth learning that is not
    * done goes to at most one page where it occurs, at most `perPage` a page, so as to avoid the most
-   * hints (a word introduced on page p saves its occurrences from p on). Exact (assignPages) over
-   * the next `horizon` pages; a word can also be left for the pages after them, which are assumed to
-   * have room for it. bench/pages_bench.py measures it against introductionsOn. Returns Map word ->
-   * page, for the pages of the horizon. */
-  function introductionPlan(doc, pages, learned, isDone, perPage, from = 0, horizon = HORIZON) {
-    const end = Math.min(pages.length, from + horizon), idx = new Map(), words = [], gains = [], later = [], rest = new Map();
-    const counts = pageCounts(doc, pages);
-    for (let p = pages.length - 1; p >= from; p--) {                // occurrences from p on, walking back
-      for (const [w, c] of counts[p]) {
-        if (!learned.has(w) || isDone(w)) continue;
-        if (p < end && !idx.has(w)) { idx.set(w, words.length); words.push(w); gains.push([]); later.push(rest.get(w) || 0); }
-        rest.set(w, (rest.get(w) || 0) + c);
-        if (p < end) gains[idx.get(w)].push([p - from, rest.get(w)]);
-      }
+   * hints. A word introduced on page p saves its tokens from p on, less what forgetting costs after
+   * it with `memory` (afterIntroduction): each page that shows its meaning again and the expected
+   * taps; with `memory` null it is never forgotten. Exact (assignPages, on gains rounded to 1/1000
+   * of a gloss) over the next `horizon` pages; a word can also be left for after them, where it is
+   * taken to be introduced on its first page, with room. bench/pages_bench.py measures the plan
+   * without forgetting against introductionsOn, bench/forget_bench.js both plans with it. Returns
+   * Map word -> page, for the pages of the horizon. */
+  function introductionPlan(doc, pages, learned, isDone, perPage, from = 0, horizon = HORIZON, memory = MEMORY) {
+    const end = Math.min(pages.length, from + horizon), counts = pageCounts(doc, pages), occ = new Map();
+    for (let p = from; p < pages.length; p++) for (const [w, c] of counts[p]) {
+      if (!learned.has(w) || isDone(w) || (p >= end && !occ.has(w))) continue;
+      if (!occ.has(w)) occ.set(w, []);
+      occ.get(w).push([p, c]);
     }
-    // what introducing on a page saves over leaving the word for later: its occurrences from that
-    // page to the end of the horizon
-    gains.forEach((g, i) => { for (const x of g) x[1] -= later[i]; });
+    const words = [], seen = new Set();                            // by last page in the horizon, as before
+    for (let p = end - 1; p >= from; p--) for (const w of counts[p].keys()) if (occ.has(w) && !seen.has(w)) { seen.add(w); words.push(w); }
+    const gains = words.map(w => {
+      const o = occ.get(w), rest = [];
+      for (let k = o.length - 1, sum = 0; k >= 0; k--) rest[k] = sum += o[k][1];
+      const value = k => { if (!memory) return rest[k]; const a = afterIntroduction(o, k, memory); return rest[k] - a.shown - a.taps; };
+      const j = o.findIndex(([p]) => p >= end), later = j < 0 ? 0 : value(j);
+      const g = [];
+      for (let k = o.length - 1; k >= 0; k--) {
+        if (o[k][0] >= end) continue;
+        const x = memory ? Math.round(GAIN_SCALE * (value(k) - later)) : value(k) - later;
+        if (x > 0) g.push([o[k][0] - from, x]);
+      }
+      return g;
+    });
     const at = assignPages(gains, end - from, perPage), plan = new Map();
     words.forEach((w, i) => { if (at[i] >= 0) plan.set(w, at[i] + from); });
     return plan;
@@ -739,7 +765,7 @@
    * order. A book whose words and pages make a small enough problem is planned whole, exactly;
    * a larger one `horizon` pages ahead (introductionPlan), planned again halfway through. It plans
    * again when a page is opened out of order; `isDone` is asked again on each page. */
-  function introducer(doc, pages, learned, isDone, perPage, horizon = null) {
+  function introducer(doc, pages, learned, isDone, perPage, horizon = null, memory = MEMORY) {
     let plan = null, from = 0, next = -1, ahead = 0;
     const counts = pageCounts(doc, pages);
     return p => {
@@ -750,7 +776,7 @@
           for (let q = p; q < pages.length && arcs <= EXACT_ARCS; q++) for (const w of counts[q].keys()) if (learned.has(w) && !isDone(w)) arcs++;
           ahead = arcs <= EXACT_ARCS ? Infinity : HORIZON;
         }
-        plan = introductionPlan(doc, pages, learned, isDone, perPage, p, ahead);
+        plan = introductionPlan(doc, pages, learned, isDone, perPage, p, ahead, memory);
         from = p;
       }
       next = p + 1;
@@ -768,13 +794,25 @@
   }
 
   /** Reading the whole book from `fromPage` with `known` words: per page, the share of its words
-   * the reader knows before it, the words it introduces, and the words that get a hint. Pages
-   * introduce words by introductionPlan, or with `greedy` by introductionsOn. */
-  function simulate(doc, pages, learned, known, perPage, fromPage = 0, introduced = new Set(), {greedy = false, horizon = null} = {}) {
-    const met = new Set(introduced), out = [], occ = occurrencesFrom(doc, pages, fromPage);
-    const isDone = w => known.has(w) || met.has(w), intro = introducer(doc, pages, learned, isDone, perPage, horizon);
+   * the reader knows before it, the words it introduces, the words that get a hint, and, for the
+   * words it introduced, the meanings shown again and the expected taps with memory `judge`, if the
+   * reader never taps (as afterIntroduction). Pages introduce words by introductionPlan with
+   * `memory`, or with `greedy` by introductionsOn. */
+  function simulate(doc, pages, learned, known, perPage, fromPage = 0, introduced = new Set(),
+                    {greedy = false, horizon = null, memory = MEMORY, judge = memory || MEMORY} = {}) {
+    const met = new Set(introduced), out = [], occ = occurrencesFrom(doc, pages, fromPage), mind = new Map(), counts = pageCounts(doc, pages);
+    const isDone = w => known.has(w) || met.has(w), intro = introducer(doc, pages, learned, isDone, perPage, horizon, memory);
     for (let p = fromPage; p < pages.length; p++) {
       const fresh = greedy ? introductionsOn(doc, pages[p], learned, isDone, perPage, occ) : intro(p);
+      let shown = 0, taps = 0;
+      for (const w of counts[p].keys()) {
+        const m = mind.get(w);
+        if (!m) continue;
+        const r = recall(m, p);
+        if (r < judge.show) { shown++; mind.set(w, remember(m, p, "h", judge)); }
+        else { taps += 1 - r; mind.set(w, remember(m, p, "s", judge)); }
+      }
+      for (const w of fresh) mind.set(w, remember(undefined, p, "i", judge));
       for (const s of pageSentences(doc, pages[p])) for (const w of wordsOf(s)) occ.set(w, occ.get(w) - 1);
       let tok = 0, knownTok = 0, hinted = 0;
       for (const s of pageSentences(doc, pages[p])) for (const t of s.tokens) {
@@ -785,7 +823,7 @@
         else if (!ws.some(w => fresh.includes(w))) hinted++;
       }
       for (const w of fresh) met.add(w);
-      out.push({page: p, known: tok ? knownTok / tok : 1, introduced: fresh.length, hinted, tokens: tok});
+      out.push({page: p, known: tok ? knownTok / tok : 1, introduced: fresh.length, hinted, shown, taps, tokens: tok});
     }
     return out;
   }
@@ -823,7 +861,7 @@
     return mem;
   }
 
-  const api = {pagesOf, pageSentences, pageCounts, introductionsOn, assignPages, introductionPlan, introducer, occurrencesFrom, simulate,
+  const api = {pagesOf, pageSentences, pageCounts, introductionsOn, assignPages, afterIntroduction, introductionPlan, introducer, occurrencesFrom, simulate,
                MEMORY, recall, remember, memoryOf, loadLanguage, lemmaOf, stripGutenberg, splitParagraph, tokenSpans, isHeading, paragraphsFromText,
                analyze, sessionsOf, wordsOf, storyUnits, rentOrBuyRule, greedy, unlockOrder, buildCourse, courseStats,
                tradeoff, rankedLemmas, knownKeys, shortGloss, glossOf, packData, KEEP};
