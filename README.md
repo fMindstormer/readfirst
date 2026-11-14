@@ -301,17 +301,39 @@ the saved progress in the order they happen:
 | introduced | the page that introduces the word | 6 pages |
 | met | a page shows it with its meaning hidden, and it is not tapped | x (1 + 0.3 (0.5 + 4 (1 - recall))) |
 | shown | a page shows its meaning under it | unchanged |
-| tapped | tapped for its meaning, meaning hidden | x 0.4, at least 2 pages |
-| remembered, forgotten | a review card | x (1 + 0.5 + 4 (1 - recall)); x 0.4 |
+| tapped | tapped for its meaning, meaning hidden | 2 + 0.4 (h - 2) |
+| remembered, forgotten | a review card | x (1 + 0.5 + 4 (1 - recall)); 2 + 0.4 (h - 2) |
 
 Every event also restarts the clock (t = its page). A success lengthens the half-life more the less
 likely recall was, and a meeting in the text counts 0.3 of a card, because retrieving a meaning
 teaches more than reading it again (Karpicke & Roediger 2008). When a page opens, a word on it whose
 recall is below 0.5 gets its meaning under it, below 0.9 a dotted underline (try to recall it, tap
 if you can't), and otherwise a plain underline. These numbers are starting guesses, not
-fitted: the events are kept so that they can be fitted to what readers actually tap
-(`MEMORY`, `recall`, `remember` and `memoryOf` in `app/engine.js`; `check_pages.js` checks them).
-Taps on other words are kept too, as look-ups.
+fitted (`MEMORY`, `recall`, `remember` and `memoryOf` in `app/engine.js`; `check_pages.js` checks
+them). Taps on other words are kept too, as look-ups.
+
+**Fitting them.** "Back up progress" saves every word's events, and `app/fit_memory.js` fits the
+numbers to one or more of those files:
+
+```
+node app/fit_memory.js "Alice - Readfirst progress.json" [more.json ...] [--fit h0,passive,lapse] [--tap-rate 1]
+```
+
+Each meeting with the meaning hidden is an observation: tapped (forgotten) or not, with the model's
+chance of forgetting 1 - recall, recall replayed from the word's earlier events. Each review card is
+one too. The fit maximises the likelihood of what the reader did over the numbers in `--fit` (by
+default the starting half-life, what a meeting counts and what a lapse keeps), prints a 95% range
+for each, how often words were remembered against how often each set of numbers predicts, and a
+`MEMORY` line for `app/engine.js`. Taps only happen where the app hid the meaning, which it decided
+from earlier events, so that choice does not bias the fit. A reader who forgets and reads on without
+tapping makes forgetting look rarer than it is: `--tap-rate` sets how often a lapse is tapped, or
+`--fit ...,tap` fits it, which needs review cards (a card always asks).
+
+`app/test/check_fit.js` simulates readers whose memory differs from the app's (faster, slower,
+tapping 70% of lapses, reviewing cards), shows them pages as the app would, and checks that the fit
+finds their numbers: 25 of 26 true numbers fall inside their 95% ranges. One book from 1,000 words
+pins the starting half-life to about ±25% and what a meeting counts to about ±35% (Alice, 108 pages,
+about 1,000 observations; Marianela, 205 pages, about 2,300); what a lapse keeps stays loose.
 
 ## Meanings
 
@@ -381,6 +403,7 @@ python app/build_data.py          # app/data/<lang>.json, after `python -m readf
 python app/build_app.py           # app/dist/ and app/site/
 python app/test/export_reference.py && node app/test/check_engine.js
 node app/test/check_pages.js
+node app/test/check_fit.js
 python -m http.server -d app/site 8000
 ```
 
@@ -445,6 +468,7 @@ app/engine.js             the course engine in JavaScript (browser and Node)
 app/src/index.html        the app: import, level check, reader, memory, review cards, progress
 app/build_data.py         word forms, frequencies and meanings for the browser
 app/build_app.py          assembles app/dist/ and app/site/
+app/fit_memory.js         fits the memory of words to readers' progress backups
 app/test/                 the Python reference export and the JavaScript checks
 bench/                    benchmarks and their results; check_ilp.py
 books/                    the eleven books (Project Gutenberg, via GITenberg and NLTK)

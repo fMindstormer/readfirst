@@ -795,27 +795,29 @@
    * (half-life regression, Settles & Meeder 2016). Events: "i" introduced; "s" met with its meaning
    * hidden and not tapped; "h" met with its meaning shown; "t" tapped for its meaning (forgotten);
    * "r" and "f" remembered and forgotten on a review card. A success multiplies h by more the less
-   * likely recall was, and meeting the word in the text counts `passive` of a card; a lapse divides
-   * it. The page shows the meaning below recall `show` and asks the reader to recall it (meaning on
-   * tap) below `check`. The numbers are starting guesses, to fit from readers' events. */
+   * likely recall was, and meeting the word in the text counts `passive` of a card; a lapse keeps
+   * `lapse` of what it has above `hMin` (smooth, so that the fit can find `lapse`). The page shows the meaning below recall `show` and asks the reader to recall it (meaning on
+   * tap) below `check`. The numbers are starting guesses; app/fit_memory.js fits them to readers'
+   * events. */
   const MEMORY = {h0: 6, hMin: 2, passive: 0.3, base: 0.5, boost: 4, lapse: 0.4, show: 0.5, check: 0.9};
   const recall = (m, p) => m ? Math.pow(2, -Math.max(0, p - m.t) / m.h) : 0;
-  /** The memory after an event on page p ({h, t}, or undefined for a word not introduced). */
-  function remember(m, p, code) {
-    if (code === "i") return {h: MEMORY.h0, t: p};
+  /** The memory after an event on page p ({h, t}, or undefined for a word not introduced), with
+   * the numbers `M`. */
+  function remember(m, p, code, M = MEMORY) {
+    if (code === "i") return {h: M.h0, t: p};
     if (!m || p < m.t) return m;                               // before the word was met: nothing to learn
-    const r = recall(m, p), M = MEMORY;
+    const r = recall(m, p);
     if (code === "s" || code === "r") return {h: m.h * (1 + (code === "s" ? M.passive : 1) * (M.base + M.boost * (1 - r))), t: p};
-    if (code === "t" || code === "f") return {h: Math.max(M.hMin, m.h * M.lapse), t: p};
+    if (code === "t" || code === "f") return {h: m.h > M.hMin ? M.hMin + (m.h - M.hMin) * M.lapse : m.h, t: p};
     if (code === "h") return {h: m.h, t: p};
     return m;
   }
   /** Memory of each word from its events, {word: ["12i", "14s", ...]} in the order they happened. */
-  function memoryOf(events) {
+  function memoryOf(events, M = MEMORY) {
     const mem = new Map();
     for (const [w, evs] of Object.entries(events)) {
       let m;
-      for (const e of evs) m = remember(m, parseInt(e, 10), e[e.length - 1]);
+      for (const e of evs) m = remember(m, parseInt(e, 10), e[e.length - 1], M);
       if (m) mem.set(w, m);
     }
     return mem;
