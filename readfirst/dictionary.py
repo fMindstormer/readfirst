@@ -5,8 +5,10 @@
         Vuizur/Wiktionary-Dictionaries (CC BY-SA 3.0); FreeDict fra-eng (GPL 2) for the rest
     en  WordNet 3.0 definitions (English learners get English definitions)
     de  Ding German-English, Frank Richter, TU Chemnitz (GPL 2+), with each noun's gender
+    zh  CC-CEDICT (MDBG, CC BY-SA 4.0), keyed by simplified characters, each gloss starting with its
+        pinyin; dicts/zh-trad.json.gz maps traditional forms to simplified ones
 
-`python -m readfirst.dictionary fetch` downloads the sources and compiles dicts/<lang>.json.gz,
+`python -m readfirst.dictionary fetch [lang ...]` downloads the sources and compiles dicts/<lang>.json.gz,
 one short gloss per headword. The compiled files are not part of the repository; each keeps its
 source's licence.
 """
@@ -28,7 +30,8 @@ from urllib.request import urlopen
 DICTS = Path(__file__).resolve().parent.parent / "dicts"
 SOURCES = {"es": "Wiktionary via doozan/spanish_data (CC BY 4.0)",
            "fr": "Wiktionary via kaikki.org and Vuizur/Wiktionary-Dictionaries (CC BY-SA 3.0), and FreeDict fra-eng (GPL 2)",
-           "en": "WordNet 3.0 (WordNet licence)", "de": "Ding de-en, TU Chemnitz (GPL 2+)"}
+           "en": "WordNet 3.0 (WordNet licence)", "de": "Ding de-en, TU Chemnitz (GPL 2+)",
+           "zh": "CC-CEDICT, MDBG (CC BY-SA 4.0); classical senses written by hand"}
 FORM_OF = re.compile(r"^(plural|feminine|masculine|inflection|alternative|obsolete|archaic|pronunciation|"
                      r"misspelling|apocopic|diminutive|superlative|augmentative|nonstandard|eye dialect|"
                      r"rare|dated)\b.*\bof\b", re.I)
@@ -69,7 +72,7 @@ OVERRIDES = {
            "même": "same; even; -self (lui-même)", "rien": "nothing; anything", "fort": "strong; very; hard",
            "point": "point; not at all (with ne)", "devoir": "must, to have to; to owe", "pouvoir": "can, to be able to", "se": "oneself (reflexive: himself, herself, themselves)", "ne": "not (with pas, plus, jamais…)",
            "y": "there; to it, about it", "peu": "little; few", "quelque": "some; a few", "ni": "nor; neither",
-           "lequel": "which; who", "en": "of it, some; in", "de": "of; from", "à": "to; at; in", "le": "the; him, it",
+           "lequel": "which; who", "en": "of it, some; in", "de": "of; from", "à": "to; at; in", "le": "the; him, it", "les": "the (plural); them",
            "un": "a, an; one", "et": "and", "que": "that; than; what", "qui": "who; which", "il": "he; it",
            "être": "to be", "avoir": "to have", "dont": "of which, whose", "où": "where; when", "si": "if; so; yes",
            "on": "one, we, people", "ce": "this, that; it", "son": "his, her, its", "dans": "in, into",
@@ -304,7 +307,145 @@ def deb_member(deb: bytes, name: str) -> bytes:
     raise ValueError("no data.tar in the package")
 
 
-def fetch():
+# ------------------------------------------------------------------ Chinese
+CEDICT = "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz"
+CEDICT_LINE = re.compile(r"^(\S+) (\S+) \[([^\]]*)\] /(.*)/$")
+SKIP_ZH = re.compile(r"^(surname |(old |archaic |ancient |Japanese |unofficial )?variant of |see |CL:|also written |"
+                     r"also pr\.|abbr\. for |used in |erhua variant)", re.I)
+# senses that rarely help a reader, moved after the others: sounds, measure words, slang, dialect
+LATER_ZH = re.compile(r"^\((onom\.|slang|Internet slang|dialect|[A-Z][a-z]+ dialect|coll\.|loanword|Tw|Cantonese|neologism)[^)]*\)|"
+                      r"^(classifier for|abbr\.|onom\.)", re.I)
+VOWELS = "aoeiuü"
+MARKS = {"a": "āáǎà", "o": "ōóǒò", "e": "ēéěè", "i": "īíǐì", "u": "ūúǔù", "ü": "ǖǘǚǜ"}
+
+
+def pinyin_syllable(syl: str) -> str:
+    """CC-CEDICT's numbered pinyin ("lu:4", "xian2") with its tone mark ("lǜ", "xián")."""
+    syl = syl.replace("u:", "ü").replace("U:", "Ü")
+    if not syl or not syl[-1].isdigit():
+        return syl
+    tone, base = int(syl[-1]), syl[:-1]
+    if tone not in (1, 2, 3, 4):
+        return base
+    low = base.lower()
+    if "a" in low or "e" in low:
+        i = low.index("a" if "a" in low else "e")
+    elif "ou" in low:
+        i = low.index("o")
+    else:
+        i = max((k for k, c in enumerate(low) if c in VOWELS), default=-1)
+        if i < 0:
+            return base
+    mark = MARKS[low[i]][tone - 1]
+    return base[:i] + (mark.upper() if base[i].isupper() else mark) + base[i + 1:]
+
+
+def pinyin(numbered: str) -> str:
+    """A word's pinyin as written: its syllables joined ("tian1 xia4" -> "tiānxià"), with an
+    apostrophe before a syllable that starts with a, o or e ("nǚ'ér")."""
+    out = ""
+    for k, syl in enumerate(numbered.split()):
+        py = pinyin_syllable(syl)
+        if k and py[:1].lower() in "aāáǎàoōóǒòeēéěè":
+            out += "'"
+        out += py
+    return out
+
+
+def compile_zh(text: str):
+    """CC-CEDICT as {simplified: "pinyin · sense; sense"} (readings of a character after one another,
+    "wéi · ...; wèi · ..."; proper names only where nothing else is listed), and the traditional forms
+    that differ, {traditional: simplified} (app/build_data.py drops those common as simplified forms too)."""
+    readings, trad = {}, {}
+    for line in text.splitlines():
+        m = CEDICT_LINE.match(line)
+        if not m:
+            continue
+        t, simp, pron, defs = m.groups()
+        senses = []
+        for d in defs.split("/"):
+            d = re.sub(r"\s*\(CL:[^)]*\)", "", d)                                   # measure words
+            d = re.sub(r"[^\s\[|(),;:]+\|([^\s\[|(),;:]+)\[[^\]]*\]", r"\1", d)      # 為|为[wei2] -> 为
+            d = re.sub(r"\[[a-zA-Z:1-5 ]+\]", "", d).strip()                         # 的[de5] -> 的
+            label = re.match(r"^\(([^()]*)\)\s+(\S.*)$", d)                       # "(literary) to look at" -> "to look at (literary)"
+            if label:
+                d = f"{label.group(2)} ({label.group(1)})"
+            if d and not SKIP_ZH.match(d):
+                senses.append(d)
+        if t != simp:
+            trad.setdefault(t, simp)
+        if senses:
+            proper = pron[:1].isupper()
+            readings.setdefault(simp, []).append((proper, pinyin(pron), senses))
+    entries = {}
+    for simp, rs in readings.items():
+        common = [r for r in rs if not r[0]] or rs
+        merged = {}
+        for _, py, senses in common:
+            merged.setdefault(py, [])
+            merged[py] += [x for x in senses if x not in merged[py]]
+            merged[py].sort(key=lambda x: bool(LATER_ZH.match(x)))     # stable: the dictionary's order otherwise
+        entries[simp] = "; ".join(f"{py} · {'; '.join(senses[:6])}" for py, senses in merged.items())
+    return entries, trad
+
+
+# Meanings in Classical Chinese, where CC-CEDICT gives the modern sense first (道 "road", 是 "to be"),
+# for reading classical texts (the app's "Classical Chinese"); simplified characters.
+CLASSICAL = {
+    "之": "zhī · of; it, him; to go to", "其": "qí · his, its, their; that", "而": "ér · and; but, yet",
+    "也": "yě · it is so (final particle); also", "者": "zhě · one who; that which", "以": "yǐ · by means of; with; so as to",
+    "于": "yú · at, in; to; than", "乎": "hū · question or exclamation particle; at", "矣": "yǐ · final particle: so it is now",
+    "焉": "yān · in it, there; how", "兮": "xī · ah (a pause in verse)", "故": "gù · therefore; old; reason",
+    "夫": "fú · now, as for (opening a statement); that; fū · man, husband", "莫": "mò · none, nothing; do not",
+    "弗": "fú · not", "勿": "wù · do not", "吾": "wú · I, my", "尔": "ěr · you; thus", "是": "shì · this; to be",
+    "是以": "shìyǐ · therefore", "是故": "shìgù · therefore", "无": "wú · without, not have; nothing",
+    "为": "wéi · to do, to act; to be, to become; wèi · for, because of", "谓": "wèi · to call, to name; to say of",
+    "曰": "yuē · to say; to be called", "若": "ruò · like, as if; if", "则": "zé · then; rule, standard",
+    "唯": "wéi · only; yes", "奚": "xī · why, how", "恶": "è · evil; wù · to hate; wū · how",
+    "斯": "sī · this; then", "亦": "yì · also", "皆": "jiē · all", "自": "zì · self; from", "不": "bù · not",
+    "天下": "tiānxià · the world, all under heaven", "圣人": "shèngrén · the sage", "万物": "wànwù · all things",
+    "百姓": "bǎixìng · the people", "天地": "tiāndì · heaven and earth", "无为": "wúwéi · non-action, not forcing",
+    "自然": "zìrán · so of itself, natural", "侯王": "hóuwáng · lords and kings", "德": "dé · virtue; power (of the Way)",
+    "道": "dào · the Way; way; to speak", "名": "míng · name; to name", "常": "cháng · constant; always",
+    "玄": "xuán · dark, mysterious", "民": "mín · the people", "欲": "yù · desire; to want", "知": "zhī · to know; zhì · wisdom",
+    "善": "shàn · good; good at", "物": "wù · thing, being", "治": "zhì · to govern; order", "身": "shēn · body; oneself",
+    "足": "zú · enough; foot", "久": "jiǔ · long, lasting", "国": "guó · state, country", "兵": "bīng · weapons; soldiers; war",
+    "争": "zhēng · to contend, to strive", "静": "jìng · still, quiet", "柔": "róu · soft, supple", "弱": "ruò · weak",
+    "强": "qiáng · strong; to force", "大": "dà · great, big", "小": "xiǎo · small", "生": "shēng · to give birth; life; to live",
+    "死": "sǐ · to die; death", "有": "yǒu · to have; there is; being", "君子": "jūnzǐ · the noble person",
+    "天子": "tiānzǐ · the Son of Heaven, the king", "诸侯": "zhūhóu · the feudal lords", "社稷": "shèjì · the state (its altars)",
+    "仁义": "rényì · benevolence and righteousness", "所以": "suǒyǐ · that by which; the reason", "然后": "ránhòu · only then",
+    # where the dictionary's first reading or sense is modern or rare (checked against the Tao Te Ching)
+    "第": "dì · ordinal prefix (第一 first)", "所": "suǒ · that which; place", "行": "xíng · to go, to act; háng · row",
+    "天": "tiān · heaven, sky; day", "贵": "guì · to value; noble", "信": "xìn · trust, faithful; letter",
+    "后": "hòu · after, behind; empress", "居": "jū · to dwell; to stay in", "谷": "gǔ · valley; grain", "地": "dì · earth, ground",
+    "令": "lìng · to cause, to make; command", "朴": "pǔ · simplicity (uncarved wood)", "作": "zuò · to do; to arise",
+    "正": "zhèng · upright, correct", "然": "rán · so, thus; but", "象": "xiàng · image, form; elephant",
+    "致": "zhì · to reach; to bring about", "士": "shì · scholar, officer", "式": "shì · model, pattern",
+    "礼": "lǐ · ritual, propriety", "重": "zhòng · heavy, weighty; chóng · again", "几": "jī · almost; jǐ · how many",
+    "奇": "qí · strange, unusual; jī · odd", "离": "lí · to leave, to part", "当": "dāng · to serve as; at (the time); ought",
+    "合": "hé · to join; to fit together", "广": "guǎng · wide, broad", "兑": "duì · opening (of the senses); to exchange",
+    "台": "tái · terrace, platform", "熙": "xī · bright; joyful", "结": "jié · to tie, knot", "应": "yìng · to respond",
+    "甲": "jiǎ · armour; first", "被": "pī · to wear (被褐); bèi · by (passive)", "客": "kè · guest",
+    "盖": "gài · it seems, for; lid", "气": "qì · breath, vital energy", "真": "zhēn · true, genuine", "文": "wén · pattern, culture; writing",
+    "敝": "bì · worn out; my (humble)", "什": "shí · ten (什伯 tenfold)", "望": "wàng · to look toward; to hope",
+    "老": "lǎo · old; to grow old", "冲": "chōng · empty; to rush", "挫": "cuò · to blunt; setback", "解": "jiě · to untie; to explain",
+    "利": "lì · benefit, profit; sharp", "和": "hé · harmony; and", "神": "shén · spirit; god", "执": "zhí · to hold, to grasp",
+    "固": "gù · firm; certainly", "主": "zhǔ · ruler, master", "果": "guǒ · result; resolute", "亲": "qīn · close, dear; parent",
+    "妙": "miào · subtle, wondrous", "尚": "shàng · to esteem; still", "服": "fú · to submit; clothes", "闷": "mèn · dull",
+    "夷": "yí · level, plain; foreign tribes", "巧": "qiǎo · skilful, clever", "灵": "líng · spirit; efficacious",
+    "制": "zhì · to cut, to regulate", "与": "yǔ · to give; with; and", "器": "qì · vessel; tool", "乃": "nǎi · then; to be",
+    "下": "xià · below; to put oneself below", "长": "cháng · long; zhǎng · to grow; to lead",
+}
+# Words of more than one character that a classical text keeps whole; the rest of it is read one
+# character at a time, so that a modern word (非常 "very") does not swallow two (非 常道 "not the constant Way").
+COMPOUNDS_CLASSICAL = ["天下", "天地", "天子", "天命", "天道", "圣人", "君子", "小人", "万物", "百姓", "诸侯", "侯王",
+                       "社稷", "仁义", "先王", "鬼神", "阴阳", "自然", "无为", "是以", "是故", "所以", "然后", "然则",
+                       "于是", "何以", "大夫", "夫子", "寡人", "宗庙", "赤子", "四海", "九州", "日月", "春秋", "礼乐"]
+
+
+def fetch(langs=None):
+    langs = langs or ["es", "fr", "de", "en", "zh"]
     DICTS.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -315,8 +456,15 @@ def fetch():
                             f"https://github.com/{repo}.git", str(d)], check=True)
             subprocess.run(["git", "-C", str(d), "checkout", "HEAD", "--", *paths], check=True)
             return d
-        es = sparse("doozan/spanish_data", ["es-en.data"])
-        save("es", compile_es(es / "es-en.data"))
+        if "zh" in langs:
+            entries, trad = compile_zh(gzip.decompress(urlopen(CEDICT).read()).decode("utf-8"))
+            save("zh", entries)
+            save("zh-trad", trad)
+        if "es" in langs:
+            es = sparse("doozan/spanish_data", ["es-en.data"])
+            save("es", compile_es(es / "es-en.data"))
+        if "fr" not in langs:
+            return _fetch_rest(tmp, langs)
         fr = sparse("freedict/fd-dictionaries", ["fra-eng/fra-eng.tei"])
         wk = sparse("Vuizur/Wiktionary-Dictionaries", ["French-English Wiktionary dictionary.tsv"])
         entries = compile_fr_wiktionary(wk / "French-English Wiktionary dictionary.tsv")
@@ -324,8 +472,14 @@ def fetch():
             entries.setdefault(k, g)
         save("fr", entries)
         save("fr-forms", fr_wiktionary_forms(wk / "French-English Wiktionary dictionary.tsv"))
+        _fetch_rest(tmp, langs)
+
+
+def _fetch_rest(tmp, langs):
+    if "de" in langs:
         (tmp / "de-en").write_bytes(deb_member(urlopen(DING).read(), "./usr/share/trans/de-en"))
         save("de", compile_de(tmp / "de-en"))
+    if "en" in langs:
         wn = tmp / "wordnet.zip"
         wn.write_bytes(urlopen("https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/wordnet.zip").read())
         save("en", compile_en(wn))
@@ -359,12 +513,12 @@ def gloss(lang: str, lemma: str, forms=()) -> str:
 
 def wiktionary(lang: str, lemma: str) -> str:
     from urllib.parse import quote
-    section = {"es": "Spanish", "fr": "French", "de": "German", "en": "English"}.get(lang, "")
+    section = {"es": "Spanish", "fr": "French", "de": "German", "en": "English", "zh": "Chinese"}.get(lang, "")
     return f"https://en.wiktionary.org/wiki/{quote(lemma)}#{section}"
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["fetch"]:
-        fetch()
+    if sys.argv[1:2] == ["fetch"]:
+        fetch(sys.argv[2:] or None)
     else:
         print(__doc__)

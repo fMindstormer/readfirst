@@ -111,5 +111,21 @@ for (let trial = 0; trial < 300; trial++) {
   const mem = R.memoryOf({w: evs, looked: ["5l"], before: ["-1i", "0s"]});
   check(JSON.stringify(mem.get("w")) === JSON.stringify(fold) && !mem.has("looked") && mem.get("before").t === 0, "memoryOf");
 }
+// Chinese: sentences, chapter headings, words (classical: single characters and a few compounds;
+// modern: the longest words first), traditional characters read as simplified
+{
+  const zh = JSON.parse(fs.readFileSync(path.join(APP, "data", "zh.json"), "utf8"));
+  const lzh = R.loadLanguage(zh, "lzh"), modern = R.loadLanguage(zh, "zh");
+  const words = (s, Lg) => R.tokenSpans(s, Lg.lang, Lg).map(([t]) => t).join("|");
+  check(words("道可道，非常道", lzh) === "道|可|道|非|常|道", `classical words: ${words("道可道，非常道", lzh)}`);
+  check(words("是以圣人处无为之事", lzh) === "是以|圣人|处|无为|之|事", `classical compounds: ${words("是以圣人处无为之事", lzh)}`);
+  check(words("我们非常喜欢中国", modern) === "我们|非常|喜欢|中国", `modern words: ${words("我们非常喜欢中国", modern)}`);
+  check(JSON.stringify(R.splitParagraph("天下皆知美之为美。故有无相生！可乎？", "lzh")) === JSON.stringify(["天下皆知美之为美。", "故有无相生！", "可乎？"]), "Chinese sentences");
+  const doc = R.analyze(R.paragraphsFromText("道德經\n\n第一章\n\n" + "聖人無為，萬物作焉而不辭。".repeat(6) + "\n\n第二章\n\n天下皆知。"), lzh);
+  check(doc.paragraphs.filter(p => p.heading).length === 2 && doc.start === 1, "Chinese chapter headings and where the text starts");
+  const keys = doc.paragraphs[2].sentences[0].tokens.map(t => t.key).join("|");
+  check(keys === "圣人|无为|万物|作|焉|而|不|辞", `traditional characters as simplified: ${keys}`);
+  check(doc.names.size === 0 && R.glossOf(lzh, "道", []).startsWith("dào · the Way") && R.glossOf(modern, "道", []).startsWith("dào · road"), "Chinese names and meanings");
+}
 console.log(failed ? `${failed} failed` : "all page checks pass");
 process.exit(failed ? 1 : 0);

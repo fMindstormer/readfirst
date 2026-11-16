@@ -22,7 +22,8 @@ SPLIT = re.compile(rf"(?<=[.!?…])([{re.escape(CLOSERS)}]*)\s+(?=[{re.escape(OP
 ABBREV = {"mr", "mrs", "ms", "dr", "st", "sr", "sra", "srta", "dña", "d", "mme", "mlle", "m", "hr", "fr", "nr",
           "etc", "vs", "jr", "prof", "gen", "capt", "col", "lt", "rev", "hon", "z.b", "u.s", "no"}
 ELISION_FR = {"l": "le", "d": "de", "j": "je", "qu": "que", "n": "ne", "s": "se", "c": "ce", "m": "me", "t": "te",
-              "jusqu": "jusque", "lorsqu": "lorsque", "puisqu": "puisque", "quoiqu": "quoique", "presqu": "presque"}
+              "jusqu": "jusque", "lorsqu": "lorsque", "puisqu": "puisque", "quoiqu": "quoique", "presqu": "presque",
+              "quelqu": "quelque", "entr": "entre"}
 NOT_NAMES = {"I", "I'm", "I'll", "I've", "I'd", "OK", "O"}
 NOUN_CAPS = {"de"}
 # personal pronouns stay separate words: lemmatizers fold them together ("usted" -> "tú", "te" -> "le")

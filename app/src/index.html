@@ -112,6 +112,7 @@ ruby.w-new rt { color: var(--ink); font-weight: 700; }
 ruby.w-fade rt { color: var(--learn); }
 ruby.w-hint rt { color: var(--hint); }
 .w-check { text-decoration-style: dotted; }
+.text:lang(zh) [data-w], .text:lang(lzh) [data-w] { margin: 0 0.07em; }   /* no spaces in Chinese: keep each word's underline apart */
 .w-tap { text-decoration: underline dotted var(--hint); text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
 .recap { display: grid; gap: 10px; }
 .recap ul { list-style: none; margin: 0; padding: 0; display: grid; }
@@ -175,7 +176,7 @@ footer.foot { font-size: 0.8rem; color: var(--ink-3); }
 <script>
 "use strict";
 const R = window.Readfirst;
-const LANGS = {es: "Spanish", fr: "French", de: "German", en: "English"};
+const LANGS = {es: "Spanish", fr: "French", de: "German", en: "English", zh: "Chinese", lzh: "Classical Chinese"};
 const SAMPLES = [
   {file: "samples/es-marianela.txt", title: "Marianela", author: "Benito Pérez Galdós, 1878", lang: "es"},
   {file: "samples/fr-candide.txt", title: "Candide", author: "Voltaire, 1759", lang: "fr"},
@@ -191,6 +192,7 @@ const LEVELS = [
 const LEGEND = {                                    // examples for the first-page legend: [new word, meaning], [rare word, meaning], word being learned
   es: [["palabra", "word"], ["umbral", "threshold"], "aprendida"], fr: [["mot", "word"], ["seuil", "threshold"], "appris"],
   de: [["Wort", "word"], ["Schwelle", "threshold"], "gelernt"], en: [["word", "unit of language"], ["threshold", "doorway"], "learned"],
+  zh: [["书", "shū · book"], ["门槛", "ménkǎn · threshold"], "学会"], lzh: [["道", "dào · the Way"], ["玄", "xuán · mysterious"], "德"],
 };
 const PAGE = 220;                                   // words per screen page
 const PER_PAGE = {5: "Fewer", 8: "Standard", 12: "More"};
@@ -208,7 +210,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;",
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const plural = (n, w, ws) => `${fmt(n)} ${n === 1 ? w : (ws || w + "s")}`;
 const pct = x => `${Math.round(100 * x)}%`;
-const wiktionary = (lang, w) => `https://en.wiktionary.org/wiki/${encodeURIComponent(w)}#${LANGS[lang]}`;
+const wiktionary = (lang, w) => `https://en.wiktionary.org/wiki/${encodeURIComponent(w)}#${lang === "lzh" ? "Chinese" : LANGS[lang]}`;
 const tick = () => new Promise(r => setTimeout(r, 30));
 
 // ------------------------------------------------------------------ storage
@@ -251,9 +253,9 @@ const A = {view: "home", busy: "", error: "", info: ""};
 const langCache = {};
 async function loadLang(lang) {
   if (langCache[lang]) return langCache[lang];
-  const r = await fetch(`data/${lang}.json`);
+  const r = await fetch(`data/${lang === "lzh" ? "zh" : lang}.json`);        // Classical Chinese reads the Chinese data its own way
   if (!r.ok) throw new Error(`the ${LANGS[lang]} word list did not load (${r.status}); check your connection and try again`);
-  langCache[lang] = R.loadLanguage(await r.json());
+  langCache[lang] = R.loadLanguage(await r.json(), lang);
   return langCache[lang];
 }
 function fnv(text, seed) {
@@ -263,7 +265,13 @@ function fnv(text, seed) {
 }
 const bookId = paras => { const t = paras.map(p => p.text).join("\n"); return fnv(t, 2166136261) + fnv(t, 3323198485); };
 function guessLang(paras) {
-  const words = paras.slice(0, 400).map(p => p.text).join(" ").toLowerCase().slice(0, 40000).match(/\p{L}+/gu) || [];
+  const text = paras.slice(0, 400).map(p => p.text).join(" ").slice(0, 40000);
+  const han = (text.match(/\p{Script=Han}/gu) || []).length;
+  if (han > 0.3 * (text.match(/\p{L}/gu) || []).length) {           // Chinese: classical if its particles outnumber modern ones
+    const n = re => (text.match(re) || []).length;
+    return n(/[之乎者也矣焉兮曰]/gu) > n(/[的了们这吗呢么]/gu) ? "lzh" : "zh";
+  }
+  const words = text.toLowerCase().match(/\p{L}+/gu) || [];
   let best = "en", score = -1;
   for (const [lang, list] of Object.entries(STOP)) {
     const set = new Set(list.split(" "));
@@ -497,13 +505,15 @@ function shareKnown(known, from, to) {
   }
   return tok ? kn / tok : 1;
 }
-/** The meaning shown under a word: the first sense, without explanations in brackets, short. */
-function tiny(g, limit = 18) {
+/** The meaning shown under a word: the first sense, without explanations in brackets, short (longer
+ * in Chinese, where it starts with the pinyin). */
+function tiny(g, limit = A.Lg && R.CJK.has(A.Lg.lang) ? 26 : 18) {
   let s = R.shortGloss(g, 80);
   const inner = (s.match(/\(([^()]*)\)?/) || [, ""])[1];
   s = s.replace(/\[[^\]]*\]?/g, "").replace(/\([^()]*\)/g, "").replace(/\(.*$/, "").replace(/\s(?:sb|sth|so|jdn|etw)\b\.?(?:\/(?:sb|sth)\.?)?/g, "")
     .replace(/\s+/g, " ").trim().replace(/[,;:]$/, "");
   if (!s) s = inner.trim();
+  else if (/·$/.test(s)) s += " " + inner.trim();                    // "le · (completed action marker)"
   return [...s].length <= limit ? s : [...s].slice(0, limit - 1).join("").trim() + "…";
 }
 /** Words worth learning that have a meaning to show: a word without one is never introduced. */
@@ -540,7 +550,7 @@ function viewOnboard() {
     const late = sim.slice(Math.floor(sim.length * 0.8));
     const lateShare = late.reduce((a, x) => a + x.known, 0) / Math.max(1, late.length);
     const total = sim.reduce((a, x) => a + x.introduced, 0);
-    preview = `<p class="lede">You’ll know about <b>${pct(at(0))}</b> of the words on the first page, <b>${pct(at(19))}</b> by page 20 and <b>${pct(lateShare)}</b> near the end, learning ${plural(total, "word")} along the way, a few per page. Every other word has its meaning under it.</p>`;
+    preview = `<p class="lede">You’ll know about <b>${pct(at(0))}</b> of the words on the first page, <b>${pct(at(19))}</b> by page 20 and <b>${pct(lateShare)}</b> near the end, learning ${plural(total, "word")} along the way, a few per page. Tap any other word for its meaning.</p>`;
   }
   const choose = ob.relevel ? "Use this level" : "Start reading";
   return `
@@ -747,7 +757,7 @@ function renderPageText(p, fresh) {
         out += under && g ? `<ruby class="w-hint" data-w="${esc(rare)}">${word}<rt>${esc(g)}</rt></ruby>` : `<span class="w-tap" data-w="${esc(rare)}">${word}</span>`;
       }
       return out + esc(s.text.slice(at));
-    }).join(" ");
+    }).join(R.CJK.has(st.lang) ? "" : " ");
     html += par.heading ? `<h2>${inner}</h2>` : `<p>${inner}</p>`;
   }
   return html;
@@ -919,7 +929,7 @@ function viewHome() {
   const lib = LS.get("library") || [];
   return `
   <section class="stack">
-    <p class="eyebrow">Spanish · French · German · English</p>
+    <p class="eyebrow">Spanish · French · German · English · Chinese</p>
     <h1>Read a real book in the language you’re learning.</h1>
     <p class="lede">Each page picks a few words worth learning and puts their meaning right under them. Tap a rarer word for its meaning. You learn the book’s words as you read it.</p>
   </section>
@@ -943,7 +953,7 @@ function viewHome() {
   <details><summary class="meta">Move your progress to another browser</summary>
     <div class="stack" style="margin-top:10px"><p class="meta">In a book’s menu, “Back up progress” saves a file. Restore it here, then open the same book.</p>
     <div><button class="btn" type="button" data-act="restore">Restore a backup</button></div></div></details>
-  <footer class="foot">Meanings from Wiktionary (Spanish, French; CC BY-SA), FreeDict, Ding (German) and WordNet (English). Word forms from simplemma; word frequencies from wordfreq. Sample books from Project Gutenberg.</footer>`;
+  <footer class="foot">Meanings from Wiktionary (Spanish, French; CC BY-SA), FreeDict, Ding (German), WordNet (English) and CC-CEDICT (Chinese; CC BY-SA). Word forms from simplemma; word frequencies from wordfreq. Sample books from Project Gutenberg.</footer>`;
 }
 
 // ---------------------------------------------------------- saving

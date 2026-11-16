@@ -19,7 +19,7 @@
   const ABBREV = new Set(["mr", "mrs", "ms", "dr", "st", "sr", "sra", "srta", "dña", "d", "mme", "mlle", "m", "hr",
     "fr", "nr", "etc", "vs", "jr", "prof", "gen", "capt", "col", "lt", "rev", "hon", "z.b", "u.s", "no"]);
   const ELISION_FR = {l: "le", d: "de", j: "je", qu: "que", n: "ne", s: "se", c: "ce", m: "me", t: "te",
-    jusqu: "jusque", lorsqu: "lorsque", puisqu: "puisque", quoiqu: "quoique", presqu: "presque"};
+    jusqu: "jusque", lorsqu: "lorsque", puisqu: "puisque", quoiqu: "quoique", presqu: "presque", quelqu: "quelque", entr: "entre"};
   const NOT_NAMES = new Set(["I", "I'm", "I'll", "I've", "I'd", "OK", "O"]);
   const NOUN_CAPS = new Set(["de"]);
   const KEEP = {
@@ -31,6 +31,12 @@
   const HEAD_WORD = /^(chapter|chapitre|cap[ií]tulo|kapitel|book|part|libro|parte|livre|teil|tome|acte?)(?![\p{L}\p{N}_])/iu;
   const CHAPTER_WORD = /^(chapter|chapitre|cap[ií]tulo|kapitel)(?![\p{L}\p{N}_])/iu;
   const ROMAN = /^([IVXLC]+)\.?(?:\s+(.*))?$/u;
+  // Chinese: "zh" modern, "lzh" Classical (literary) Chinese
+  const CJK = new Set(["zh", "lzh"]);
+  const HAN = "\\p{Script=Han}";
+  const HAN_TOKEN = new RegExp(`${HAN}+|${L}+(?:['’]${L}+)*`, "gu");
+  const ZH_SENTENCE = /[^。！？；]+(?:[。！？；]+[」』”’）)]*|$)|[。！？；]+[」』”’）)]*/gu;
+  const ZH_HEAD = /^第[〇零一二三四五六七八九十百千两0-9]+[章回卷篇节部](?:\s|$)/u;
   const CLITICS_ES = ["nos", "les", "los", "las", "me", "te", "se", "lo", "la", "le", "os"];
   const VERB_ES = /(ar|er|ir|ír|ando|iendo|yendo)$/u;
 
@@ -48,8 +54,10 @@
   const GAIN_SCALE = 1000;                                 // gains with forgetting, in thousandths of a gloss
 
   // ------------------------------------------------------------- language data
-  /** Language data as exported by app/build_data.py. */
-  function loadLanguage(data) {
+  /** Language data as exported by app/build_data.py; `lang` "lzh" reads the Chinese data as
+   * Classical Chinese (its character ranking, classical senses first, split into single characters
+   * and classical compounds). */
+  function loadLanguage(data, lang = data.lang) {
     const forms = new Map();
     for (const line of data.lemmas.split("\n")) {
       const tab = line.indexOf("\t");
@@ -62,8 +70,16 @@
     }
     const known = new Set(data.known ? data.known.split("\n") : []);
     const ruled = new Set(data.ruled ? data.ruled.split("\n") : []);
-    return {lang: data.lang, forms, known, ruled, freq: data.freq ? data.freq.split("\n") : [], gloss: data.gloss || {},
-            source: data.source || "", overrides: {}};
+    const out = {lang, forms, known, ruled, freq: data.freq ? data.freq.split("\n") : [], gloss: data.gloss || {},
+                 source: data.source || "", overrides: {}};
+    if (CJK.has(lang)) {                                     // the words text may be split into, in both scripts
+      const classical = lang === "lzh", words = new Set((classical ? data.compounds : data.words || "").split("\n").filter(Boolean));
+      for (const [t, simp] of forms) if (words.has(simp)) words.add(t);
+      out.words = words;
+      out.longest = Math.max(1, ...[...words].map(w => [...w].length));
+      if (classical) { out.freq = (data.freqClassical || "").split("\n"); out.gloss = {...out.gloss, ...(data.classical || {})}; }
+    }
+    return out;
   }
 
   function lemmaOf(L, w) {
@@ -103,7 +119,8 @@
     return text;
   }
 
-  function splitParagraph(para) {
+  function splitParagraph(para, lang) {
+    if (CJK.has(lang)) return (para.match(ZH_SENTENCE) || []).map(pyStrip).filter(s => s);
     const out = [];
     if (para) {
       let start = 0;
@@ -122,9 +139,32 @@
     return out.filter(s => s);
   }
 
-  /** Tokens with their spans (in UTF-16 units of the sentence); French elisions split after the apostrophe. */
-  function tokenSpans(sentence, lang) {
+  /** Chinese characters as words, longest first from the left (forward maximum matching), else one character each. */
+  function segment(run, words, longest) {
+    const cs = [...run], out = [];
+    for (let i = 0; i < cs.length;) {
+      let n = Math.min(longest, cs.length - i);
+      while (n > 1 && !words.has(cs.slice(i, i + n).join(""))) n--;
+      out.push(cs.slice(i, i + n).join(""));
+      i += n;
+    }
+    return out;
+  }
+
+  /** Tokens with their spans (in UTF-16 units of the sentence); French elisions split after the
+   * apostrophe; Chinese split into words (segment, with the words `Lg` lists). */
+  function tokenSpans(sentence, lang, Lg = null) {
     const out = [];
+    if (CJK.has(lang)) {
+      HAN_TOKEN.lastIndex = 0;
+      let m;
+      while ((m = HAN_TOKEN.exec(sentence)) !== null) {
+        if (!new RegExp(`^${HAN}`, "u").test(m[0])) { out.push([m[0], m.index, m.index + m[0].length]); continue; }
+        let a = m.index;
+        for (const w of segment(m[0], Lg ? Lg.words : new Set(), Lg ? Lg.longest : 1)) { out.push([w, a, a + w.length]); a += w.length; }
+      }
+      return out;
+    }
     TOKEN.lastIndex = 0;
     let m;
     while ((m = TOKEN.exec(sentence)) !== null) {
@@ -146,6 +186,7 @@
   }
 
   function isHeading(par) {
+    if (ZH_HEAD.test(par) && [...par].length <= 30) return true;
     const words = par.match(TOKEN) || [];
     const lastCh = par.slice(-1);
     if (!par || "?!\"»”".includes(lastCh) || words.length > (HEAD_WORD.test(par) ? 25 : 12)) return false;
@@ -176,13 +217,13 @@
   function analyze(paras, Lg, opts = {}) {
     const lang = Lg.lang;
     const raw = paras.map(p => ({text: p.text, heading: p.heading,
-      sents: splitParagraph(p.text).map(s => [s, tokenSpans(s, lang)])}));
+      sents: splitParagraph(p.text, lang).map(s => [s, tokenSpans(s, lang, Lg)])}));
     const lowerSeen = new Set(), capMid = new Set();
     for (const p of raw) for (const [, spans] of p.sents) spans.forEach(([t], i) => {
       if (isLower(first(t))) lowerSeen.add(t.toLowerCase());
       else if (i > 0) capMid.add(t);
     });
-    const names = opts.names === undefined ? !NOUN_CAPS.has(lang) : opts.names;
+    const names = opts.names === undefined ? !NOUN_CAPS.has(lang) && !CJK.has(lang) : opts.names;
     const nameSet = new Set();
     if (names) for (const t of capMid) {
       if (!lowerSeen.has(t.toLowerCase()) && [...t].length > 1 && !NOT_NAMES.has(t) && !isUpperStr(t)) nameSet.add(t);
@@ -203,6 +244,8 @@
         if (initial && isUpperChar(first(t)) && lowerSeen.has(t.toLowerCase()) && !capMid.has(t)) w = t.toLowerCase();
         r = lemmaOf(Lg, w);
         if (!isUpperChar(first(w))) r = r.toLowerCase();
+      } else if (CJK.has(lang)) {                            // traditional to simplified, as a word or by character
+        r = Lg.forms.has(t) ? lemmaOf(Lg, t) : [...t].map(c => lemmaOf(Lg, c)).join("");
       } else {
         r = lemmaOf(Lg, t.toLowerCase()).toLowerCase();
       }
@@ -224,7 +267,7 @@
   function narrative(p) {
     const toks = [];
     for (const s of p.sentences) for (const t of s.tokens) toks.push(t.text);
-    return !p.heading && toks.length >= 40 && toks.filter(t => isLower(first(t))).length >= 0.6 * toks.length;
+    return !p.heading && toks.length >= 40 && toks.filter(t => isLower(first(t)) || /^\p{Script=Han}/u.test(t)).length >= 0.6 * toks.length;
   }
 
   function mainStart(pars) {
@@ -236,7 +279,7 @@
       return false;
     };
     const texts = pars.map(p => p.sentences.map(s => s.text).join(" "));
-    for (const pick of [i => CHAPTER_WORD.test(texts[i]), () => true]) {
+    for (const pick of [i => CHAPTER_WORD.test(texts[i]) || ZH_HEAD.test(texts[i]), () => true]) {
       for (let i = 0; i < pars.length; i++) if (pars[i].heading && pick(i) && followed(i)) return i;
     }
     const i = pars.findIndex(narrative);
@@ -861,7 +904,7 @@
     return mem;
   }
 
-  const api = {pagesOf, pageSentences, pageCounts, introductionsOn, assignPages, afterIntroduction, introductionPlan, introducer, occurrencesFrom, simulate,
+  const api = {CJK, segment, pagesOf, pageSentences, pageCounts, introductionsOn, assignPages, afterIntroduction, introductionPlan, introducer, occurrencesFrom, simulate,
                MEMORY, recall, remember, memoryOf, loadLanguage, lemmaOf, stripGutenberg, splitParagraph, tokenSpans, isHeading, paragraphsFromText,
                analyze, sessionsOf, wordsOf, storyUnits, rentOrBuyRule, greedy, unlockOrder, buildCourse, courseStats,
                tradeoff, rankedLemmas, knownKeys, shortGloss, glossOf, packData, KEEP};

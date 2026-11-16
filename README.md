@@ -390,7 +390,7 @@ the app uses (with forgetting), against the exact plan without.
 
 ## Meanings
 
-`python -m readfirst.dictionary fetch` downloads the sources and compiles short glosses into
+`python -m readfirst.dictionary fetch [lang ...]` downloads the sources and compiles short glosses into
 `dicts/`. The compiled files are not part of this repository and keep their sources' licences.
 
 | Language | Source | Licence | Share of the 2,000 most used words glossed |
@@ -399,9 +399,12 @@ the app uses (with forgetting), against the exact plan without.
 | German | Ding, TU Chemnitz (Debian package `trans-de-en`), nouns with their article | GPL 2+ | 89% |
 | French | Wiktionary, via kaikki.org and Vuizur/Wiktionary-Dictionaries; FreeDict fra-eng for the gaps | CC BY-SA 3.0; GPL 2 | 98% (75% with FreeDict alone) |
 | English | WordNet 3.0, as English definitions | WordNet licence | 95% |
+| Chinese | CC-CEDICT (MDBG), each meaning after its pinyin; classical senses by hand | CC BY-SA 4.0 | 95% (Classical Chinese: 100% of the 2,000 most common characters) |
 
 A few dozen function words per language that the sources lack or gloss badly are written by hand
-(`OVERRIDES`). Every word in the reader also links to Wiktionary.
+(`OVERRIDES`), and for Classical Chinese 143 words whose first dictionary sense is the modern one
+(道 "road", 天 "day", 贵 "expensive") or a rare reading (行 háng, 居 jī), checked against the
+Tao Te Ching (`CLASSICAL`). Every word in the reader also links to Wiktionary.
 
 ## Words, names and sentences
 
@@ -410,6 +413,16 @@ A few dozen function words per language that the sources lack or gloss badly are
   *le*. Spanish verbs with attached pronouns count as their parts: *darle* is *dar* + *le*.
 - **Names are free.** A capitalised word the book never writes in lower case counts as a name. German
   capitalises every noun, so in German nothing counts as a name.
+- **Chinese has no spaces**, so the app splits it into words itself (`segment` in `app/engine.js`).
+  In modern Chinese ("Chinese" in the app) a word is the longest one from wordfreq's list that fits,
+  read from the left. Classical Chinese is read one character at a time, with 36 compounds kept
+  whole (天下, 圣人, 万物, 无为): a modern list would make 非常 ("very") of 道可道，非常道, which is
+  非 常道, "not the constant Way". The app tells the two apart by their particles (之乎者也 against
+  的了们), and the reader can change it. Sentences end at 。！？；; chapters are headed 第…章;
+  nothing counts as a name; traditional characters are read as simplified ones (CC-CEDICT's forms,
+  except those common in simplified text too, such as 著); and in Classical Chinese the levels
+  ("about 500 words") count characters, each as common as the words it is in. Only the app reads
+  Chinese, not the Python package.
 - **The story starts at the first chapter heading followed by prose.** So title pages, tables of
   contents and editors' prefaces are skipped. The plan counts sentences of three or more words; the
   course reads everything from the start of the story.

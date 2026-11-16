@@ -15,6 +15,13 @@
   freq     the 30,000 most common written forms, most common first: the app maps them onto a
            book's words to estimate what a learner knows.
   gloss    short English meanings, for the forms and dictionary forms above.
+
+Chinese (zh) differs: words are not inflected, so `lemmas` maps traditional characters and words to
+simplified ones (CC-CEDICT); `freq` is wordfreq's list of words, for modern Chinese, and
+`freqClassical` ranks single characters (by the frequency of the words they are in) and a few
+classical compounds, for Classical Chinese, which the app reads one character at a time; `words`
+are the words the app may split modern text into (wordfreq's, longest first), `compounds` the
+classical ones; `classical` overrides glosses with classical senses. Each gloss starts with pinyin.
 """
 
 from __future__ import annotations
@@ -27,11 +34,11 @@ from pathlib import Path
 
 import simplemma
 from simplemma.strategies.dictionaries import DefaultDictionaryFactory
-from wordfreq import top_n_list
+from wordfreq import get_frequency_dict, top_n_list
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from readfirst.dictionary import DICTS, OVERRIDES, SOURCES, load  # noqa: E402
+from readfirst.dictionary import CLASSICAL, COMPOUNDS_CLASSICAL, DICTS, OVERRIDES, SOURCES, load  # noqa: E402
 from readfirst.text import CLITICS_ES, KEEP  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "data"
@@ -115,10 +122,37 @@ def build(lang: str) -> dict:
     return out
 
 
+N_WORDS_ZH = 100_000
+
+
+def build_zh() -> dict:
+    d = load("zh")
+    trad = json.loads(gzip.open(DICTS / "zh-trad.json.gz", "rt", encoding="utf-8").read())
+    freq = get_frequency_dict("zh", wordlist="large")
+    words = [w for w in top_n_list("zh", N_WORDS_ZH, wordlist="large") if len(w) > 1 and all("\u4e00" <= c <= "\u9fff" for c in w)]
+    chars = {}
+    for w, f in freq.items():                  # a character is as common as the words it is in
+        for c in w:
+            if "\u3400" <= c <= "\u9fff":
+                chars[c] = chars.get(c, 0) + f
+    classical = sorted([(f, c) for c, f in chars.items()] + [(freq.get(w, 0), w) for w in COMPOUNDS_CLASSICAL], reverse=True)
+    keep = set(chars) | set(words) | set(COMPOUNDS_CLASSICAL)
+    # a traditional form that is also common in simplified text keeps its own meaning there: 著 is
+    # zhù ("to write", in 著名), not only the traditional form of 着; 於 is rare, so it becomes 于
+    common = lambda t, s: (0 < chars.get(t, 0) >= 0.05 * chars.get(s, 0)) if len(t) == 1 else freq.get(t, 0) > 0
+    trad = {t: s for t, s in trad.items() if not common(t, s) and (s in keep or len(t) == 1)}
+    return {"lang": "zh", "version": 1, "lemmas": encode(trad),
+            "freq": "\n".join(top_n_list("zh", N_FREQ, wordlist="large")),
+            "freqClassical": "\n".join(w for _, w in classical[:N_FREQ]),
+            "words": "\n".join(sorted(words, key=lambda w: (-len(w), w))), "compounds": "\n".join(COMPOUNDS_CLASSICAL),
+            "gloss": {k: d[k] for k in sorted(keep) if k in d}, "classical": CLASSICAL,
+            "source": SOURCES["zh"], "licences": {**LICENCES, "lemmas": "Traditional to simplified forms from CC-CEDICT (MDBG, CC BY-SA 4.0)."}}
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    for lang in sys.argv[1:] or ["es", "fr", "de", "en"]:
-        data = build(lang)
+    for lang in sys.argv[1:] or ["es", "fr", "de", "en", "zh"]:
+        data = build_zh() if lang == "zh" else build(lang)
         path = OUT / f"{lang}.json"
         path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         size = path.stat().st_size
