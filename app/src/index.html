@@ -106,15 +106,21 @@ summary { cursor: pointer; }
 [data-w] { cursor: pointer; }
 ruby { ruby-position: under; ruby-align: center; white-space: nowrap; }
 rt { font-family: var(--sans); font-size: 0.56em; letter-spacing: 0; font-weight: 400; ruby-align: center; text-align: center; }
-.w-new { background: linear-gradient(transparent 8%, var(--mark) 8%, var(--mark) 92%, transparent 92%); color: var(--mark-ink); border-radius: 2px; }
+.w-new, .w-hl { background: linear-gradient(transparent 8%, var(--mark) 8%, var(--mark) 92%, transparent 92%); color: var(--mark-ink); border-radius: 2px; }
+ruby.w-new { background: none; }                       /* the highlight on the word only (.w-hl), not as wide as its meaning */
 ruby.w-new rt { color: var(--ink); font-weight: 700; }
 .w-learn { text-decoration: underline; text-decoration-color: var(--learn); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 ruby.w-fade rt { color: var(--learn); }
 ruby.w-hint rt { color: var(--hint); }
-.w-check { text-decoration-style: dotted; }
+.w-check { text-decoration-style: dashed; }            /* rarer words are dotted (.w-tap) */
 .text:lang(zh) [data-w], .text:lang(lzh) [data-w] { margin: 0 0.07em; }   /* no spaces in Chinese: keep each word's underline apart */
 .w-tap { text-decoration: underline dotted var(--hint); text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
 .recap { display: grid; gap: 10px; }
+.mem { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+.mem dt { font-weight: 600; } .mem dd { margin: 0; }
+.mem-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.mem-table th, .mem-table td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--rule); font-weight: 400; }
+.mem-table th { color: var(--ink-3); font-size: 0.85rem; }
 .recap ul { list-style: none; margin: 0; padding: 0; display: grid; }
 .recap li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule); }
 .recap li:first-child { border-top: 0; }
@@ -633,7 +639,7 @@ function begin() {
           marked: [], intro: {}, events: {}, decided: {}, anchor: firstAnchor(0), perPage: 8, hints: "tap", cards: false,
           source: A.book.source, sample: A.book.sample, created: Date.now()};
   A.ob = null;
-  A.mem = new Map(); A.modes = null; A.reviewLater = null;
+  A.M = memoryNumbers(); A.mem = new Map(); A.modes = null; A.reviewLater = null;
   plan(); saveState();
   A.view = "read"; render(); window.scrollTo(0, 0);
 }
@@ -662,7 +668,7 @@ function freshOn(p) {
   if (!st.decided[p]) {
     if (!A.introduce || A.introducePer !== st.perPage) {
       const known = knownSet();
-      A.introduce = R.introducer(A.doc, A.pages, A.learned, w => known.has(w) || !!st.intro[w], st.perPage);
+      A.introduce = R.introducer(A.doc, A.pages, A.learned, w => known.has(w) || !!st.intro[w], st.perPage, null, A.M);
       A.introducePer = st.perPage;
     }
     const fresh = A.introduce(p);
@@ -692,8 +698,62 @@ function formOn(p, w) {
 function logEvent(p, w, code) {
   const st = A.st;
   (st.events[w] = st.events[w] || []).push(`${p}${code}`);
-  const m = R.remember(A.mem.get(w), p, code);
+  const m = R.remember(A.mem.get(w), p, code, A.M);
   if (m) A.mem.set(w, m);
+}
+
+// -------------------------------------------------------------- your memory
+/* The reader's own memory numbers, one set per language: fitted to the events of every book in that
+ * language (R.readerMemory) once there is enough to go on, and fitted again in the background after
+ * every REFIT more observations; the app's starting numbers (R.MEMORY) until then, or if the reader
+ * turns them off. */
+const REFIT = 50;
+const observed = events => Object.values(events).reduce((n, evs) => n + evs.filter(e => "stfr".includes(e[e.length - 1])).length, 0);
+function memoryLogs() {
+  const st = A.st, logs = [st.events];
+  for (const b of LS.get("library") || []) if (b.id !== st.id && b.lang === st.lang) { const o = LS.get("book:" + b.id); if (o && o.events) logs.push(o.events); }
+  return logs;
+}
+function memoryNumbers() {
+  const fit = LS.get("memory:" + A.st.lang);
+  return fit && fit.ready && !LS.get("memory-off") ? {...R.MEMORY, ...fit.M} : R.MEMORY;
+}
+/** Use the numbers memoryNumbers gives: every word's memory replayed with them, the pages ahead planned again. */
+function useMemory() { A.M = memoryNumbers(); A.mem = R.memoryOf(A.st.events, A.M); A.introduce = null; }
+function refitSoon(now = false) {
+  const st = A.st, fit = LS.get("memory:" + st.lang), logs = memoryLogs(), n = logs.reduce((a, e) => a + observed(e), 0);
+  if (!now && n < (fit ? fit.seen : 0) + REFIT) return;
+  clearTimeout(A.refitTimer);
+  A.refitTimer = setTimeout(() => {                    // after the page is drawn: a fit takes tens of milliseconds
+    if (A.st !== st) return;
+    LS.set("memory:" + st.lang, {...R.readerMemory(logs), seen: n, at: Date.now()});
+    useMemory();
+    if (A.view === "menu") render();
+  }, now ? 0 : 400);
+}
+function memoryPanel() {
+  const st = A.st, fit = LS.get("memory:" + st.lang), off = !!LS.get("memory-off"), lang = LANGS[st.lang];
+  const logs = memoryLogs(), n = logs.reduce((a, e) => a + observed(e), 0);
+  const lapses = logs.reduce((a, e) => a + Object.values(e).reduce((k, evs) => k + evs.filter(x => /[tf]$/.test(x)).length, 0), 0);
+  const head = `<h2>Your memory</h2>`;
+  if (!fit || !fit.ready) return `${head}
+    <p>Readfirst starts from guesses about how fast a word is forgotten. Once you’ve met the words you’re learning about 300 times and tapped about 30 you had forgotten, it fits them to your own reading of ${esc(lang)}. So far: ${plural(n, "meeting")}, ${plural(lapses, "word")} forgotten.</p>
+    <p class="meta">It counts a tap on a word with a hidden meaning as forgotten, and reading on as remembered.</p>`;
+  const e = fit.est, r = x => +x.toPrecision(2), p = x => Math.round(100 * x) + "%";
+  const rows = fit.calibration.map((b, i) => [b, fit.before[i]]).filter(([b, a]) => b.n + a.n >= 10).map(([b, a]) =>
+    `<tr><td class="tnum">${p(b.band[0])}–${p(b.band[1])}</td><td class="tnum">${b.n ? `${p(b.observed)} <span class="meta">of ${fmt(b.n)}</span>` : "–"}</td><td class="tnum">${a.n ? `${p(a.observed)} <span class="meta">of ${fmt(a.n)}</span>` : "–"}</td></tr>`).join("");
+  return `${head}
+    <p>Fitted to your reading of ${esc(lang)}: ${plural(fit.n, "meeting")} with words you’re learning, ${plural(fit.lapses, "word")} forgotten.${off ? " <b>Turned off</b>: the app uses its starting guesses." : ""}</p>
+    <dl class="mem">
+      <dt>A new word</dt><dd>stays more likely remembered than not for about <b>${r(fit.M.h0)} pages</b> (likely ${r(e.h0[1])} to ${r(e.h0[2])}; the starting guess is ${R.MEMORY.h0})</dd>
+      <dt>Meeting it again</dt><dd>counts <b>${p(fit.M.passive)}</b> of a review card (likely ${p(e.passive[1])} to ${p(e.passive[2])}; guess ${p(R.MEMORY.passive)})</dd>
+      <dt>Forgetting it</dt><dd>keeps <b>${p(fit.M.lapse)}</b> of what it had learned (likely ${p(e.lapse[1])} to ${p(e.lapse[2])}; guess ${p(R.MEMORY.lapse)})</dd>
+    </dl>
+    ${rows ? `<table class="mem-table"><thead><tr><th>Expected to remember</th><th>You did, by your numbers</th><th>By the starting guesses</th></tr></thead><tbody>${rows}</tbody></table>` : ""}
+    <div class="setting"><span>Use your numbers</span>
+      <div class="seg" role="group" aria-label="Use your numbers"><button type="button" data-act="memory-use" data-v="1" aria-pressed="${!off}">Yes</button><button type="button" data-act="memory-use" data-v="" aria-pressed="${off}">No, the starting guesses</button></div>
+      <span class="meta">Fitted ${new Date(fit.at).toLocaleDateString()}, again after every ${REFIT} meetings. It counts a tap on a hidden meaning as forgotten; reading on without tapping makes you look less forgetful than you are.</span></div>
+    <div><button class="btn quiet" type="button" data-act="memory-refit">Fit again now</button></div>`;
 }
 /** How each word being learned shows on page p, decided when the page opens: "show" its meaning,
  * "check" (meaning on tap: try to recall it) or "plain", by how likely the reader is to recall it. */
@@ -704,7 +764,7 @@ function modesOn(p) {
     const c = st.intro[w];
     if (!c || c.p === p || known.has(w) || m.has(w)) continue;
     const r = R.recall(A.mem.get(w), p);
-    m.set(w, r < R.MEMORY.show ? "show" : r < R.MEMORY.check ? "check" : "plain");
+    m.set(w, r < A.M.show ? "show" : r < A.M.check ? "check" : "plain");
   }
   return (A.modes = {p, m, tapped: new Set()});
 }
@@ -719,7 +779,7 @@ function dueWords() {
     later.set(w, (later.get(w) || 0) + c);
   }
   const r = w => R.recall(A.mem.get(w), A.cur);
-  return Object.entries(st.intro).filter(([w, c]) => c.p < A.cur && !st.marked.includes(w) && !soon.has(w) && r(w) < R.MEMORY.show)
+  return Object.entries(st.intro).filter(([w, c]) => c.p < A.cur && !st.marked.includes(w) && !soon.has(w) && r(w) < A.M.show)
     .map(([w]) => w).sort((a, b) => (later.get(b) || 0) - (later.get(a) || 0) || r(a) - r(b)).slice(0, CARDS);
 }
 
@@ -739,7 +799,7 @@ function renderPageText(p, fresh) {
         const nw = ws.find(w => freshSet.has(w) && !known.has(w));
         if (nw !== undefined) {                      // introduced on this page
           const g = tiny(gloss(nw, t.text));
-          if (!shown.has(nw) && g) { shown.add(nw); out += `<ruby class="w-new" data-w="${esc(nw)}">${word}<rt>${esc(g)}</rt></ruby>`; }
+          if (!shown.has(nw) && g) { shown.add(nw); out += `<ruby class="w-new" data-w="${esc(nw)}"><span class="w-hl">${word}</span><rt>${esc(g)}</rt></ruby>`; }
           else out += `<span class="w-new" data-w="${esc(nw)}">${word}</span>`;
           continue;
         }
@@ -771,7 +831,7 @@ function viewRead() {
   const legend = LS.get("legend-seen") ? "" : `
     <div class="legend" role="note">
       <ul>
-        <li><span class="ex" lang="${st.lang}"><ruby class="w-new">${ex[0][0]}<rt>${ex[0][1]}</rt></ruby></span><span><b>A new word worth learning.</b> At most ${st.perPage} a page, with the meaning under it. It comes back often in this book.</span></li>
+        <li><span class="ex" lang="${st.lang}"><ruby class="w-new"><span class="w-hl">${ex[0][0]}</span><rt>${ex[0][1]}</rt></ruby></span><span><b>A new word worth learning.</b> At most ${st.perPage} a page, with the meaning under it. It comes back often in this book.</span></li>
         <li><span class="ex" lang="${st.lang}">${st.hints === "under" ? `<ruby class="w-hint">${ex[1][0]}<rt>${ex[1][1]}</rt></ruby>` : `<span class="w-tap">${ex[1][0]}</span>`}</span><span><b>A rarer word.</b> ${st.hints === "under" ? "Read the hint and go on" : "Tap it if you need its meaning"}; no need to learn it.</span></li>
         <li><span class="ex" lang="${st.lang}"><span class="w-learn w-check">${ex[2]}</span></span><span><b>A word you’re learning.</b> When you meet it again, try to recall its meaning, and tap it if you can’t. If you’re likely to have forgotten it, its meaning is under it again.</span></li>
       </ul>
@@ -816,6 +876,7 @@ function leavePage(p) {
   st.counted[p] = 1;
   const md = modesOn(p), known = knownSet();
   for (const [w, mode] of md.m) if (!md.tapped.has(w) && !known.has(w)) logEvent(p, w, mode === "show" ? "h" : "s");
+  refitSoon();
 }
 /** A tap on word w on the page being read: a word being learned was forgotten, unless its meaning
  * was already under it; any other word was looked up. Once a page. */
@@ -874,6 +935,7 @@ function answer(ok) {
     else { rv.forgot++; rv.queue.splice(Math.min(3, rv.queue.length), 0, {w: it.w, again: true}); }
   }
   rv.shown = false; saveState(); render();
+  if (!rv.queue.length) refitSoon();
 }
 
 // ---------------------------------------------------------------- menu
@@ -916,6 +978,7 @@ function viewMenu() {
       <div><button class="btn" type="button" data-act="add-known">Add them</button></div></div>
     <div class="row"><button class="btn" type="button" data-act="anki">Export to Anki</button><button class="btn" type="button" data-act="backup">Back up progress</button></div>
   </section>
+  <section class="panel">${memoryPanel()}</section>
   <section class="panel">
     <h2>This book</h2>
     <p class="meta">${esc(LANGS[st.lang])} · ${plural(A.pages.length, "page")}. Meanings: ${esc(A.Lg.source || "none")}.</p>
@@ -983,7 +1046,7 @@ async function resume(st) {
     st.events = {};
     for (const [w, c] of Object.entries(st.intro)) { st.events[w] = [`${c.p}i`]; delete c.b; delete c.d; delete c.n; }
   }
-  A.mem = R.memoryOf(st.events);
+  useMemory();
   A.modes = null; A.reviewLater = null;
   await analyse(st.lang, st.start);
   if (!st.anchor) {
@@ -1069,7 +1132,8 @@ const pop = $("pop");
 function hidePop() { pop.hidden = true; A.popWord = null; }
 function showPop(el) {
   const st = A.st, w = el.dataset.w;
-  const form = (el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.textContent : el.textContent).trim();
+  const base = el.querySelector(".w-hl");
+  const form = (base ? base.textContent : el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.textContent : el.textContent).trim();
   const g = gloss(w, form), known = knownSet().has(w), learning = !!st.intro[w] && !known;
   A.popWord = w;
   pop.innerHTML = `<span class="pw" lang="${st.lang}">${esc(w)}</span>
@@ -1119,6 +1183,8 @@ document.addEventListener("click", async ev => {
     case "per-page": A.st.perPage = +el.dataset.n; saveState(); render(); break;
     case "hints": A.st.hints = el.dataset.v; saveState(); render(); break;
     case "cards": A.st.cards = !!el.dataset.v; saveState(); render(); break;
+    case "memory-use": LS.set("memory-off", !el.dataset.v); useMemory(); render(); break;
+    case "memory-refit": refitSoon(true); break;
     case "relevel": A.ob = {lang: A.st.lang, title: A.st.title, level: null, check: null, start: A.st.start, relevel: true}; A.view = "onboard"; render(); window.scrollTo(0, 0); break;
     case "add-known": {
       const before = A.st.marked.length;

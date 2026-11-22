@@ -45,7 +45,7 @@ install anything. It is built around reading, not flashcards:
    8 words worth learning (5 or 12 in the settings), highlighted with their meaning under them,
    chosen so that the book needs the fewest hints overall. A word being learned is underlined, and
    shows by how likely you are to recall it (see "Remembering words" below): its meaning under it
-   again if you have probably forgotten it, a dotted underline to try to recall it (the meaning on
+   again if you have probably forgotten it, a dashed underline to try to recall it (the meaning on
    tap), or a plain underline. Every other unknown word has a dotted underline and its meaning on
    tap (or under it, in the settings). Tap any word for its meaning, "I know this word", and a
    Wiktionary link. Below the text, "New on this page" lists the page's words, each with "I knew
@@ -310,12 +310,21 @@ the saved progress in the order they happen:
 Every event also restarts the clock (t = its page). A success lengthens the half-life more the less
 likely recall was, and a meeting in the text counts 0.3 of a card, because retrieving a meaning
 teaches more than reading it again (Karpicke & Roediger 2008). When a page opens, a word on it whose
-recall is below 0.5 gets its meaning under it, below 0.9 a dotted underline (try to recall it, tap
+recall is below 0.5 gets its meaning under it, below 0.9 a dashed underline (try to recall it, tap
 if you can't), and otherwise a plain underline. These numbers are starting guesses, not
 fitted (`MEMORY`, `recall`, `remember` and `memoryOf` in `app/engine.js`; `check_pages.js` checks
 them). Taps on other words are kept too, as look-ups.
 
-**Fitting them.** "Back up progress" saves every word's events, and `app/fit_memory.js` fits the
+**Fitting them, in the app.** The app fits the numbers to each reader as they read, one set per
+language, from the events of every book in it (`readerMemory` in `app/engine.js`): once there are
+300 observations and 30 lapses, and again after every 50 more, in the background (a fit takes tens
+of milliseconds). Until then, or if the reader turns it off, it uses the starting guesses. From then
+on every word's memory, what each page shows, the review cards and the plan of the pages ahead use
+the reader's numbers, kept within bounds (a starting half-life of 1 to 100 pages). The menu's "Your
+memory" shows them, with their 95% ranges, and how often the reader remembered words that each set
+of numbers expected them to remember. Nothing leaves the browser.
+
+**Fitting them, from backups.** "Back up progress" saves every word's events, and `app/fit_memory.js` fits the
 numbers to one or more of those files:
 
 ```
@@ -337,7 +346,7 @@ tapping 70% of lapses, reviewing cards), shows them pages as the app would, and 
 finds their numbers: 24 of 26 true numbers fall inside their 95% ranges (one miss in 20 is
 allowed). One book from 1,000 words pins the starting half-life to about ±25% and what a meeting
 counts to within about a factor of 1.5 (Alice, 108 pages,
-about 1,000 observations; Marianela, 205 pages, about 2,300); what a lapse keeps stays loose.
+about 1,000 observations; Marianela, 205 pages, about 2,300); what a lapse keeps stays loose. It also checks the app's own fit: none with too little to go on, and the reader's numbers after a book.
 
 ### Planning with forgetting
 

@@ -81,6 +81,15 @@ for (const [lang, file] of [["en", "en-alice.txt"], ["es", "es-marianela.txt"]])
   });
 }
 console.log(`${inside} of ${total} true numbers inside their 95% range`);
+// the app's own fit: nothing until there is enough to go on, then the reader's numbers, within bounds
+{
+  const b = book("en", "en-alice.txt"), M = {...R.MEMORY, h0: 3.5, passive: 0.15, lapse: 0.3}, events = read(b, M, 1, 99, false);
+  const few = Object.fromEntries(Object.entries(events).slice(0, 30)), none = R.readerMemory([few]), res = R.readerMemory([events]);
+  check(!none.ready && none.M === R.MEMORY, "the app fits with too little to go on");
+  check(res.ready && Math.abs(res.M.h0 - M.h0) < 1.5 && res.M.hMin === R.MEMORY.hMin && res.calibration.length === res.before.length,
+        `the app's fit: h0 ${res.M.h0.toFixed(2)} for ${M.h0}`);
+  console.log(`the app's fit of a reader who forgets faster: h0 ${res.M.h0.toFixed(2)}, passive ${res.M.passive.toFixed(3)}, lapse ${res.M.lapse.toFixed(2)} (${res.n} observations)`);
+}
 check(inside >= total - Math.ceil(total / 20), "too many true numbers outside their 95% ranges");
 console.log(failed ? `${failed} failed` : "all fit checks pass");
 process.exit(failed ? 1 : 0);

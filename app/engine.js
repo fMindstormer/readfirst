@@ -904,8 +904,124 @@
     return mem;
   }
 
+  // ---------------------------------------------------------- fitting memory
+  /* Fitting the numbers in MEMORY to what readers did (app/fit_memory.js from the command line, the
+   * app as it reads). Each time a page showed a word being learned with its meaning hidden, the
+   * reader tapped it (forgot it) or not; each review card was remembered or forgotten. Replaying a
+   * word's earlier events gives its recall r there, and the model's chance of forgetting is 1 - r,
+   * times the tap rate on a page (a reader who forgets may read on without tapping; a card always
+   * asks), kept within [SLIP, 1 - SLIP]. Taps are only seen where the app hid the meaning, which it
+   * decided from earlier events, so this does not bias the fit. */
+  const SLIP = 0.01;
+  const SCALE = {h0: "log", passive: "log", base: "log", boost: "log", lapse: "logit", tap: "logit"};
+  const OBSERVED = {s: 0, t: 1, r: 0, f: 1};               // 1: forgotten
+  const to = (k, v) => SCALE[k] === "log" ? Math.log(v) : Math.log(v / (1 - v));
+  const from = (k, x) => SCALE[k] === "log" ? Math.exp(x) : 1 / (1 + Math.exp(-x));
+
+  /** Every observation in the event logs, replayed with numbers M: [chance of forgetting, forgotten, kind]. */
+  function memoryObservations(logs, M, tap = 1) {
+    const out = [];
+    for (const events of logs) for (const evs of Object.values(events)) {
+      let m;
+      for (const e of evs) {
+        const p = parseInt(e, 10), c = e[e.length - 1];
+        if (m && p >= m.t && c in OBSERVED) {
+          const q = (c === "s" || c === "t" ? tap : 1) * (1 - recall(m, p));
+          out.push([Math.min(1 - SLIP, Math.max(SLIP, q)), OBSERVED[c], c === "s" || c === "t" ? "page" : "card"]);
+        }
+        m = remember(m, p, c, M);
+      }
+    }
+    return out;
+  }
+  const memoryLogLik = (logs, M, tap) => memoryObservations(logs, M, tap).reduce((a, [q, y]) => a + Math.log(y ? q : 1 - q), 0);
+
+  function nelderMead(f, x0, step = 0.5, iters = 600) {
+    const n = x0.length;
+    let pts = [x0, ...x0.map((_, i) => x0.map((v, j) => v + (i === j ? step : 0)))].map(x => [x, f(x)]);
+    for (let it = 0; it < iters; it++) {
+      pts.sort((a, b) => a[1] - b[1]);
+      if (pts[n][1] - pts[0][1] < 1e-9) break;
+      const c = Array(n).fill(0);
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) c[j] += pts[i][0][j] / n;
+      const at = t => c.map((v, j) => v + t * (pts[n][0][j] - v)), test = t => { const x = at(t); return [x, f(x)]; };
+      const refl = test(-1);
+      if (refl[1] < pts[0][1]) { const exp = test(-2); pts[n] = exp[1] < refl[1] ? exp : refl; continue; }
+      if (refl[1] < pts[n - 1][1]) { pts[n] = refl; continue; }
+      const con = refl[1] < pts[n][1] ? test(-0.5) : test(0.5);
+      if (con[1] < Math.min(refl[1], pts[n][1])) { pts[n] = con; continue; }
+      pts = pts.map(([x], i) => i === 0 ? pts[0] : (y => [y, f(y)])(x.map((v, j) => pts[0][0][j] + 0.5 * (v - pts[0][0][j]))));
+    }
+    pts.sort((a, b) => a[1] - b[1]);
+    return pts[0];
+  }
+
+  function invert(A) {                                     // Gauss-Jordan; null if singular
+    const n = A.length, M = A.map((r, i) => [...r, ...r.map((_, j) => +(i === j))]);
+    for (let i = 0; i < n; i++) {
+      let p = i;
+      for (let k = i + 1; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[p][i])) p = k;
+      if (Math.abs(M[p][i]) < 1e-12) return null;
+      [M[i], M[p]] = [M[p], M[i]];
+      const d = M[i][i];
+      for (let j = 0; j < 2 * n; j++) M[i][j] /= d;
+      for (let k = 0; k < n; k++) if (k !== i) { const f = M[k][i]; for (let j = 0; j < 2 * n; j++) M[k][j] -= f * M[i][j]; }
+    }
+    return M.map(r => r.slice(n));
+  }
+
+  /** Maximum-likelihood numbers for the keys in `fit`, the rest from `base` (and the tap rate
+   * `tap`, fitted if "tap" is in `fit`). Returns {M, tap, est: {key: [value, low, high]}, ll}. */
+  function fitMemory(logs, keys = ["h0", "passive", "lapse"], base = MEMORY, tap = 1) {
+    const start = keys.map(k => to(k, k === "tap" ? (tap < 1 ? tap : 0.9) : base[k]));
+    const numbers = x => {
+      const M = {...base}, out = {M, tap};
+      keys.forEach((k, i) => { if (k === "tap") out.tap = from(k, x[i]); else M[k] = from(k, x[i]); });
+      return out;
+    };
+    const f = x => { const {M, tap: t} = numbers(x); return -memoryLogLik(logs, M, t); };
+    let [x, fx] = nelderMead(f, start);
+    [x, fx] = nelderMead(f, x, 0.1);                        // restart, in case the simplex collapsed early
+    const e = 1e-3, H = keys.map(() => keys.map(() => 0));
+    for (let i = 0; i < keys.length; i++) for (let j = i; j < keys.length; j++) {
+      const g = (a, b) => f(x.map((v, k) => v + (k === i ? a : 0) + (k === j ? b : 0)));
+      H[i][j] = H[j][i] = (g(e, e) - g(e, -e) - g(-e, e) + g(-e, -e)) / (4 * e * e);
+    }
+    const C = invert(H), est = {};
+    keys.forEach((k, i) => {
+      const se = C && C[i][i] > 0 ? Math.sqrt(C[i][i]) : Infinity;
+      est[k] = [from(k, x[i]), from(k, x[i] - 1.96 * se), from(k, x[i] + 1.96 * se)];
+    });
+    return {...numbers(x), est, ll: -fx};
+  }
+
+  /** Observed against predicted: per band of predicted recall, the share not forgotten. */
+  function memoryCalibration(obs) {
+    const bands = [0, 0.5, 0.7, 0.8, 0.9, 0.95, 1.0001].map((a, i, B) => i ? [B[i - 1], a] : null).filter(Boolean);
+    return bands.map(([a, b]) => {
+      const inside = obs.filter(([q]) => 1 - q >= a && 1 - q < b);
+      return {band: [a, Math.min(b, 1)], n: inside.length, predicted: inside.reduce((s, [q]) => s + 1 - q, 0) / (inside.length || 1),
+              observed: inside.reduce((s, [, y]) => s + 1 - y, 0) / (inside.length || 1)};
+    });
+  }
+
+  /** A reader's own memory numbers, fitted (fitMemory) to their event logs once there is enough to go
+   * on: at least `minLapses` lapses (taps on hidden meanings, forgotten cards) among `minObs`
+   * observations; within bounds that keep a short or odd log from running away. Returns {ready, n,
+   * lapses, M (the fitted numbers, or base), est, ll, ll0 (base's), calibration, before (base's)}. */
+  const FIT_BOUNDS = {h0: [1, 100], passive: [0.01, 3], lapse: [0.02, 0.98]};
+  function readerMemory(logs, base = MEMORY, {minLapses = 30, minObs = 300} = {}) {
+    const obs = memoryObservations(logs, base), lapses = obs.filter(o => o[1]).length;
+    const out = {ready: false, n: obs.length, lapses, M: base, ll0: obs.reduce((a, [q, y]) => a + Math.log(y ? q : 1 - q), 0),
+                 before: memoryCalibration(obs)};
+    if (lapses < minLapses || obs.length < minObs) return out;
+    const res = fitMemory(logs, Object.keys(FIT_BOUNDS), base), M = {...base};
+    for (const [k, [lo, hi]] of Object.entries(FIT_BOUNDS)) M[k] = Math.min(hi, Math.max(lo, res.M[k]));
+    return {...out, ready: true, M, est: res.est, ll: res.ll, calibration: memoryCalibration(memoryObservations(logs, M))};
+  }
+
   const api = {CJK, segment, pagesOf, pageSentences, pageCounts, introductionsOn, assignPages, afterIntroduction, introductionPlan, introducer, occurrencesFrom, simulate,
-               MEMORY, recall, remember, memoryOf, loadLanguage, lemmaOf, stripGutenberg, splitParagraph, tokenSpans, isHeading, paragraphsFromText,
+               MEMORY, recall, remember, memoryOf, memoryObservations, memoryLogLik, fitMemory, memoryCalibration, readerMemory, loadLanguage, lemmaOf, stripGutenberg, splitParagraph, tokenSpans, isHeading, paragraphsFromText,
                analyze, sessionsOf, wordsOf, storyUnits, rentOrBuyRule, greedy, unlockOrder, buildCourse, courseStats,
                tradeoff, rankedLemmas, knownKeys, shortGloss, glossOf, packData, KEEP};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
