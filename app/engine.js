@@ -57,9 +57,9 @@
   /** Language data as exported by app/build_data.py; `lang` "lzh" reads the Chinese data as
    * Classical Chinese (its character ranking, classical senses first, split into single characters
    * and classical compounds). */
-  function loadLanguage(data, lang = data.lang) {
+  function decode(table) {
     const forms = new Map();
-    for (const line of data.lemmas.split("\n")) {
+    for (const line of table.split("\n")) {
       const tab = line.indexOf("\t");
       if (tab < 0) continue;
       const lemma = line.slice(0, tab);
@@ -68,10 +68,15 @@
         forms.set(lemma.slice(0, k) + code.slice(1), lemma);
       }
     }
+    return forms;
+  }
+  function loadLanguage(data, lang = data.lang) {
+    const forms = decode(data.lemmas);
     const known = new Set(data.known ? data.known.split("\n") : []);
     const ruled = new Set(data.ruled ? data.ruled.split("\n") : []);
     const out = {lang, forms, known, ruled, freq: data.freq ? data.freq.split("\n") : [], gloss: data.gloss || {},
-                 source: data.source || "", overrides: {}};
+                 source: data.source || "", also: decode(data.also || ""), phrases: phraseIndex(data.phrases || {}, lang),
+                 tagger: data.tagger && data.tagger.next ? data.tagger : null, listed: new Map(), options: new Map(), scores: new Map(), read: new WeakMap()};
     if (CJK.has(lang)) {                                     // the words text may be split into, in both scripts
       const classical = lang === "lzh", words = new Set((classical ? data.compounds : data.words || "").split("\n").filter(Boolean));
       for (const [t, simp] of forms) if (words.has(simp)) words.add(t);
@@ -493,16 +498,466 @@
     return [...c].filter(k => bookLemmas.has(k));
   }
 
-  // ------------------------------------------------------------------ glosses
-  function shortGloss(g, limit = 24) {
-    let f = g ? pyStrip(g.split(/;\s|,\s/u)[0]) : "";
-    f = f.replace(/\s*\((der|die|das)\)$/u, "");
-    return [...f].length <= limit ? f : pyStrip([...f].slice(0, limit - 1).join("")) + "…";
+  // ------------------------------------------------- parts of speech (readfirst/tagger.py)
+  const TAGS = "nNvuVartedpcsmix.";
+  const ALLOW = {n: "nN", v: "vuV", z: "vuV", a: "aV", r: "rt", e: "es", d: "d", p: "p", c: "cs", m: "m", i: "i", x: "nNvuVartedpcsmi"};
+  const OPEN = "nNvVar", FAR = -900, WEAK = -300, BEAM = 1400;
+  const CASED = new Set(["de"]);
+  const upper = c => c !== c.toLowerCase();
+
+  /** What stands between two words, as a tag: "" for a space or a hyphen, "m" for figures, "." for punctuation. */
+  function gapTag(between) {
+    const s = pyStrip(between);
+    return s === "" || s === "-" ? "" : /[0-9]/.test(s) ? "m" : ".";
   }
-  function glossOf(Lg, lemma, forms = []) {
-    for (const k of [lemma, lemma.toLowerCase(), ...forms, ...forms.map(f => f.toLowerCase())]) {
-      if (Object.prototype.hasOwnProperty.call(Lg.gloss, k)) return Lg.gloss[k];
+  /** [[tag, score]] of a word whose dictionary classes are `can` (a capital letter: a weak class). */
+  function tagScores(Lg, word, can) {
+    const k = word + "\0" + can;
+    if (!Lg.scores.has(k)) {
+      const own = Object.prototype.hasOwnProperty, {words, ends} = Lg.tagger, cased = CASED.has(Lg.lang);
+      const unpack = s => new Map([...s.matchAll(/([a-zA-Z])(-?\d+)/g)].map(m => [m[1], +m[2]]));
+      let s = new Map();
+      if (own.call(words, word)) s = unpack(words[word]);
+      else {
+        const cap = cased && isUpperChar(first(word)) ? "^" : "", cs = [...word];
+        for (let n = Math.min(4, cs.length); n >= 0; n--) {
+          const e = cap + cs.slice(cs.length - n).join("");
+          if (own.call(ends, e)) { s = unpack(ends[e]); break; }
+        }
+        const allowed = new Map();
+        for (const c of can) for (const t of ALLOW[c.toLowerCase()]) {
+          if (t !== "N" || cased) allowed.set(t, Math.max(allowed.has(t) ? allowed.get(t) : FAR, upper(c) ? WEAK : 0));
+        }
+        if (allowed.size) s = new Map([...allowed].map(([t, w]) => [t, (s.has(t) ? s.get(t) : FAR) + w]));
+        else {
+          s = new Map([...s].filter(([t]) => OPEN.includes(t)));
+          if (!s.size) s.set("n", 0);
+        }
+      }
+      Lg.scores.set(k, [...s].map(([t, v]) => [TAGS.indexOf(t), v]).sort((a, b) => a[0] - b[0]));
     }
+    return Lg.scores.get(k);
+  }
+  /** The best tags for a sentence: `items` holds [word, classes], or a tag that is given. */
+  function tagItems(Lg, items) {
+    const K = TAGS.length + 1, next = Lg.tagger.next, end = TAGS.length, back = [];
+    let beam = [[0, 0, 0]];
+    for (const it of items) {
+      const opts = typeof it === "string" ? [[TAGS.indexOf(it), 0]] : tagScores(Lg, it[0], it[1]);
+      const best = new Map();
+      beam.forEach(([a, b, s], i) => {
+        const row = (a * K + b) * K;
+        for (const [t, e] of opts) {
+          const v = s + next[row + t] + e, j = b * K + t + 1, old = best.get(j);
+          if (old === undefined || v > old[0]) best.set(j, [v, i]);
+        }
+      });
+      let top = -Infinity;
+      for (const [v] of best.values()) if (v > top) top = v;
+      const keep = [...best].filter(([, [v]]) => v > top - BEAM).map(([j, [v, i]]) => [j, v, i]).sort((x, y) => x[0] - y[0]);
+      back.push(keep);
+      beam = keep.map(([j, v]) => [Math.floor(j / K), j % K, v]);
+    }
+    if (!back.length) return "";
+    let i = 0, high = -Infinity;
+    beam.forEach(([a, b, s], q) => { const v = s + next[(a * K + b) * K + end]; if (v > high) { high = v; i = q; } });
+    const out = [];
+    for (let q = back.length - 1; q >= 0; q--) { const [j, , before] = back[q][i]; out.push(TAGS[j % K - 1]); i = before; }
+    return out.reverse();
+  }
+
+  // ----------------------------------------- the meaning in the sentence (readfirst/meanings.py)
+  const FITS = {n: "nxavrim", N: "nxavrim", v: "vxanr", u: "vxanr", V: "vaxn", a: "axvnrdm", r: "rxaecpnv", t: "rxaecpnv",
+    e: "excrav", c: "cxrepa", s: "cxrepa", d: "dxpamn", p: "pxdanr", m: "mxdna", i: "ixnrva", x: "xnvar"};
+  const SELF_ES = new Set(["se", "me", "te", "nos", "os"]), SELF_FR = new Set(["se", "me", "te", "nous", "vous"]);
+  const SELF_FR_GO_ON = new Set(["en", "y", "ne", "être", "le", "la", "les", "pas", "bien"]);
+  const STOPS = /[,.;:!?«»"\-()“”„—–…]/u;
+  const PREFIXES = new Set(("ab an auf aus bei da durch ein empor entgegen fest fort frei heim her herab heran herauf heraus herbei herein herüber herum "
+    + "herunter hervor hin hinab hinauf hinaus hinein hinüber hinunter hinweg hinzu los mit nach nieder statt teil um unter vor "
+    + "voran voraus vorbei vorüber weg weiter wieder zu zurück zurecht zusammen").split(" "));
+  const GO_ON = new Set(["und", "oder", "aber", "denn", "als", "wie", "bis", "zu"]);
+  const MODALS_EN = new Set(("can cannot could may might must shall should will would can't couldn't don't didn't doesn't mustn't needn't shan't shouldn't "
+    + "won't wouldn't").split(" "));
+  const OWNED_EN = new Set("a the my your his her its our their own".split(" "));
+  const INSIDE_EN = new Set("not never i you he she it we they".split(" "));
+  const BETWEEN = {fr: new Set("pas plus point jamais toujours guère encore bien si trop aussi donc très déjà".split(" "))};
+  const SHORT = {es: {del: "de", al: "a"}, fr: {"d'": "de", du: "de", des: "de", au: "à", aux: "à", "qu'": "que"}};
+  const OLD = {de: [[/ß/g, "ss"], [/([Tt])h/g, "$1"], [/ey/g, "ei"], [/niss$/g, "nis"], [/gieb/g, "gib"], [/gieng/g, "ging"], [/dt(?=$|e)/g, "t"]],
+    fr: [[/ë/g, "è"], [/ége/g, "ège"], [/fes/g, "fais"], [/([ae])ns$/g, "$1nts"], [/oi(s|t|ent)$/g, "ai$1"]]};
+
+  const classLines = entry => entry.split("\n").map(ln => [ln[0], ln[1] === "-", ln.slice(ln.indexOf(" ") + 1)]);
+
+  function phraseIndex(phrases, lang) {
+    const out = new Map();
+    for (const phrase of Object.keys(phrases)) {
+      const words = tokenSpans(phrase, lang).map(t => t[0].toLowerCase());
+      for (const ln of phrases[phrase].split("\n")) {
+        const [c, mask] = ln.split(" ", 2), k = ("vz".includes(c) ? "=" : "") + words[0];
+        if (!out.has(k)) out.set(k, []);
+        out.get(k).push([words, mask, [phrase, c, ln.slice(mask.length + 3)]]);
+      }
+    }
+    for (const ps of out.values()) ps.sort((a, b) => (a[2][1] !== "z") - (b[2][1] !== "z") || b[0].length - a[0].length);
+    return out;
+  }
+
+  /** The readings of a headword, [[headword, class, weak, gloss]]. */
+  const readingsOf = (Lg, head) => Object.prototype.hasOwnProperty.call(Lg.gloss, head) ? classLines(Lg.gloss[head]).map(r => [head, ...r]) : [];
+
+  /** The readings the dictionaries give a written form: of its dictionary form, of itself, of other words it is a form of. */
+  function listed(Lg, form, key) {
+    const k = form + "\0" + (key === null ? "" : key);
+    if (!Lg.listed.has(k)) {
+      const low = form.toLowerCase(), front = [], more = [];
+      for (const f of new Set([form, low])) for (const h of (Lg.also.get(f) || "").split("|")) {
+        if (!h) continue;
+        const [head, only = ""] = h.replace(/^!/, "").split("/");
+        (h[0] === "!" ? front : more).push([head, only]);
+      }
+      // *votre* before its lemma *son*, *marquise* before *marquis*
+      const itself = "dpcemxr" + ((Lg.lang === "es" || Lg.lang === "fr") && !"sx".includes(low.at(-1)) ? "n" : "");
+      const own = [[low, itself], ...[...(key ? [key, key.toLowerCase()] : []), form, low].map(h => [h, ""])];
+      const out = [], seen = new Set();
+      for (const [h, only] of [...front, ...own, ...more]) for (const r of readingsOf(Lg, h)) {
+        const id = r.join("\0");
+        if (!seen.has(id) && (!only || only.includes(r[1]) || (r[1] === "z" && only.includes("v")))) { seen.add(id); out.push(r); }
+      }
+      Lg.listed.set(k, out);
+    }
+    return Lg.listed.get(k);
+  }
+  /** The readings a written form can have; if the dictionaries give none, by the word it is made from. */
+  function optionsOf(Lg, form, key) {
+    const k = form + "\0" + (key === null ? "" : key);
+    if (!Lg.options.has(k)) { const own = listed(Lg, form, key); Lg.options.set(k, own.length ? own : made(Lg, form, key)); }
+    return Lg.options.get(k);
+  }
+  const optionsFor = (Lg, w) => optionsOf(Lg, w, lemmaOf(Lg, w));
+
+  // what an ending adds to a Spanish word: vivísimo, sosegadamente, ojuelo, ojazo; and to a German one: tränenlos,
+  // panzerartig, lächerlicherweise
+  const ENDINGS_ES = [["ísim[oa]s?", "a", "very {}"], ["mente", "a", "in a {} way"],
+    ...["ecill", "ecit", "ezuel", "cill", "cit", "zuel", "ill", "it", "uel"].map(e => [e + "[oa]s?", "na", "{} (little)"]),
+    ...["az", "ot"].map(e => [e + "[oa]s?", "n", "{} (big)"])].map(([e, c, text]) => [new RegExp(`^(.{2,})${e}$`, "u"), c, text]);
+  const ENDINGS_DE = [["los", "n", "without {}"], ["artig", "n", "like {}"], ["förmig", "n", "in the shape of {}"], ["voll", "n", "full of {}"],
+    ["erweise", "ar", "in a {} way"]].map(([e, c, text]) => [new RegExp(`^(.{3,}?)${e}(e[nmrs]?)?$`, "u"), e, c, text]);
+  // regular inflections, for the rarer forms that the list of words lacks: an ending, what to put in its place and the classes to
+  // look for (bribona, ondinas, clamores), then WordNet's rules for English
+  const ends = rules => rules.map(([e, b, c]) => [new RegExp(e + "$", "u"), b, c]);
+  const INFLECTED = {es: ends([["as?", "o", "a"], ["s", "", "na"], ["es", "", "na"], ["ces", "z", "na"], ["ones", "ón", "na"], ["enes", "én", "na"],
+      ["([^i])onas?", "$1ón", "na"], ["an(as?|es)", "án", "na"], ["in(as?|es)", "ín", "na"], ["es(as?|es)", "és", "na"]]),
+    en: ends([["s", "", "nv"], ["es", "", "nv"], ["ies", "y", "nv"], ["men", "man", "n"], ["ied", "y", "v"], ["(ed|ing)", "e", "v"],
+      ["(ed|ing)", "", "v"], ["(.)\\1(ed|ing)", "$1", "v"], ["(er|est)", "", "a"], ["(er|est)", "e", "a"], ["i(er|est)", "y", "a"]])};
+  // the endings of Spanish verbs, with the infinitives they can be of (acobardarás, quebraban, cediendo, frise)
+  const VERBS_ES = [["([aei]r)(é|ás|á|emos|éis|án|ía|ías|íamos|íais|ían)", null],
+    ["(a(ba[sn]?|bais|ste|steis|ron|r[ae][sn]?|r[ae]is|se[sn]?|seis|ndo|d|mos)|á(bamos|r[ae]mos|semos|is))", ["ar"]],
+    ["(ía[sn]?|íamos|íais|iste|isteis|imos|ió|ieron|ier[ae][sn]?|ier[ae]is|iér[ae]mos|iese[sn]?|ieseis|iésemos|iendo|[ei]d|éis|ís|emos)", ["ir", "er"]],
+    ["y(ó|eron|er[ae][sn]?|er[ae]is|ér[ae]mos|ese[sn]?|eseis|ésemos|endo)", ["er", "ir"]],
+    ["([oéóí]|[ae][sn]?|amos|emos|[áé]is)", ["ar", "er", "ir"]]].map(([e, kinds]) => [new RegExp(`^(.{2,}?)${e}$`, "u"), kinds]);
+  // how their stems are spelled before some endings (toque, llegué, empiece, enflaquezco, finjo, huyo) or change (pierde, cuelgue, repita, durmió)
+  const STEMS_ES = [[/qu(ar)$/, "c$1"], [/gu(ar)$/, "g$1"], [/c(ar)$/, "z$1"], [/zc([ei]r)$/, "c$1"], [/j([ei]r)$/, "g$1"], [/z([ei]r)$/, "c$1"], [/y(ir)$/, "$1"]];
+  const CHANGES_ES = [[/ie([^aeiou]+[aei]r)$/u, "e$1"], [/ue([^aeiou]+[aei]r)$/u, "o$1"], [/i([^aeiou]+ir)$/u, "e$1"], [/u([^aeiou]+ir)$/u, "o$1"]];
+  const ENDS_DE = ["sten", "ster", "stes", "stem", "ste", "en", "es", "er", "em", "e", "n", "s"];
+  // what an adverb adds to a verb the dictionaries lack with it: hinaufkriechen, auseinandergepackt
+  const ADVERBS_DE = new Map(Object.entries({auseinander: "apart", aneinander: "together", entgegen: "towards", zusammen: "together", hinunter: "down",
+    herunter: "down", herüber: "over", hinüber: "over", vorüber: "past", vorwärts: "forwards", rückwärts: "backwards", hinauf: "up", herauf: "up", hinaus: "out",
+    heraus: "out", hinein: "in", herein: "in", herum: "around", umher: "around", dahin: "along", hervor: "out", hinweg: "away", herbei: "here", vorbei: "past",
+    voraus: "ahead", voran: "ahead", zurück: "back", hinab: "down", herab: "down", heran: "near", nieder: "down", wieder: "again", weiter: "on", empor: "up",
+    heim: "home", fest: "firmly", fort: "away", nach: "after", hin: "there", her: "here", weg: "away"}));
+  const PREFIXES_DE = [...new Set([...PREFIXES, ...ADVERBS_DE.keys()])].sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
+
+  /** The first equivalent of a meaning, without what is in brackets. */
+  function firstOf(g) {
+    g = g.split("; ")[0];
+    return (g.replace(/\s*\([^()]*\)/gu, "").trim() || g).split(", ")[0];
+  }
+
+  /** The readings of a word the dictionaries lack, from the one it is made from: in an old spelling (wußte), with an
+   * ending (juckende), with pronouns (díjole), a diminutive (puertecilla: "door (little)"), a verb with an adverb
+   * (hinaufkriechen: "to crawl up") or two nouns in one (Türspalt: "door + gap"). */
+  function made(Lg, form, key) {
+    const w = form.toLowerCase(), look = (x, cs = "nvzarecpdmix") => listed(Lg, x, lemmaOf(Lg, x)).filter(r => cs.includes(r[1]));
+    let out;
+    if (key && key !== form && (out = look(key)).length) return out;                // übernommene: übernommen, a form of übernehmen
+    let now = form;
+    for (const [a, b] of OLD[Lg.lang] || []) now = now.replace(a, b);
+    if (now !== form && (out = look(now)).length) return out;
+    if (form.slice(1, -1).includes("'")) return optionsFor(Lg, form.split("'")[0]);  // "ist's"
+    out = madeFrom(Lg, form, w, look);
+    return out.length || now === form ? out : madeFrom(Lg, now, now.toLowerCase(), look);
+  }
+  function madeFrom(Lg, form, w, look) {
+    let out;
+    if (INFLECTED[Lg.lang]) for (const [ending, b, classes] of INFLECTED[Lg.lang]) {
+      const f = w.replace(ending, b);
+      if (f !== w && f.length > 2 && (out = readingsOf(Lg, f).filter(r => classes.includes(r[1]))).length) return out;
+    }
+    if (Lg.lang === "es") {
+      for (const [ending, kinds] of VERBS_ES) {
+        const m = w.match(ending);
+        if (m) for (const f of (kinds || [m[2]]).map(k => m[1] + k)) {
+          for (const x of [f, ...STEMS_ES.map(([a, b]) => f.replace(a, b))]) for (const y of [x, ...CHANGES_ES.map(([a, b]) => x.replace(a, b))]) {
+            if ((out = look(y, "vz")).length) return out;
+          }
+        }
+      }
+      for (const c of CLITICS_ES) if (w.endsWith(c) && w.length > c.length + 1) {
+        const s = w.slice(0, -c.length), plain = s.replace(/[áéíóú]/g, ch => "aeiou"["áéíóú".indexOf(ch)]);
+        for (const f of [s, plain, s.replace(/[aeio]$/, ch => "áéíó"["aeio".indexOf(ch)]), plain + "s"]) {       // díjo-le, oyo-se, vámo-nos
+          if ((out = optionsFor(Lg, f).filter(r => "vz".includes(r[1]))).length) return out;
+        }
+      }
+      for (const [ending, classes, text] of ENDINGS_ES) {
+        const m = w.match(ending);
+        if (!m) continue;
+        const s = m[1], how = text.startsWith("in "), [same, other] = /as*$/.test(w) ? ["a", "o"] : ["o", "a"];
+        const stems = how ? [s] : [s + same, s + "e", s, s + other];                 // puertecilla: puerta
+        if (s.endsWith("c")) stems.push(s.slice(0, -1) + "z");                       // felicísimo: feliz
+        else if (s.endsWith("qu")) stems.push(s.slice(0, -2) + "co", s.slice(0, -2) + "ca");      // riquísimo: rico
+        else if (s.endsWith("gu")) stems.push(s.slice(0, -1) + "o", s.slice(0, -1) + "a");        // larguísimo: largo
+        for (const f of [...stems, s + "z"]) for (const [h, c, weak, g] of look(f, classes).slice(0, 1)) {
+          return [[h, how ? "r" : c, weak, text.replace("{}", () => (how ? firstOf(g) : g.split("; ")[0]))]];
+        }
+      }
+      for (const [a, b] of [[/ad[oa]s?$/, "ar"], [/id[oa]s?$/, "ir"], [/id[oa]s?$/, "er"]]) {
+        const f = w.replace(a, b);
+        if (f !== w && (out = look(f)).length) return out;
+      }
+      return look(w.replace(/as?$/, "o"), "n");
+    }
+    if (Lg.lang === "fr") {
+      for (const f of [w + "e", w + "'hui", w.replace(/qu$/, "que")]) if (f !== w && (out = look(f)).length) return out;
+      for (const [a, b, classes] of [[/(ai|as|a|âmes|âtes|èrent|ât|asses?|assent|ants?|ante?s?)$/, "er", "vz"], [/e?s$/, "", "na"], [/e$/, "", "na"]]) {
+        const f = w.replace(a, b);
+        if (f !== w && f.length > 2 && (out = look(f, classes)).length) return out;
+      }
+    }
+    return Lg.lang === "de" ? madeDe(Lg, form, w, look) : [];
+  }
+  const big = w => w[0].toUpperCase() + w.slice(1);
+  function madeDe(Lg, form, low, look) {
+    const cap = upper(first(form));
+    const verb = f => { const rs = look(f, "vz"); return rs.length ? rs : look(lemmaOf(Lg, f), "vz"); };      // geworfenen: geworfen, werfen
+    let out = cap ? look(low) : look(big(form), "n");                                 // das Erfreuliche; gestern abend
+    if (out.length) return out;
+    if (cap) for (const e of ["innen", "in"]) if (form.endsWith(e) && form.length - e.length >= 3 && (out = look(form.slice(0, -e.length), "n")).length) {
+      return out.slice(0, 1).map(([h, c, w, g]) => [h, c, w, g.split("; ")[0] + " (female)"]);
+    }
+    const part = low.match(/^(.{2,}n)d(e[nmrs]?)?$/u);                                // zappelnd
+    if (part && (out = look(part[1], "vz")).length) return out;
+    for (const e of ENDS_DE) if (low.endsWith(e) && low.length - e.length >= 3 && (out = look(low.slice(0, -e.length), "avzr")).length) return out;
+    if (!cap) for (const e of ["test", "ten", "tet", "te", "st", "t"]) if (low.endsWith(e) && low.length - e.length >= 3) {      // lugte: lugen
+      const b = low.slice(0, -e.length);
+      if ((out = look(b + "en", "vz")).length || (out = look(b + "n", "vz")).length) return out;
+    }
+    for (const [ending, e, classes, text] of ENDINGS_DE) {
+      const m = low.match(ending);
+      if (m) for (const f of [m[1], big(m[1]), big(m[1]).replace(/(s|es|n|en)$/, "")]) if ((out = look(f, classes)).length) {
+        return [[m[1] + e, e === "erweise" ? "r" : "a", false, text.replace("{}", () => firstOf(out[0][3]))]];
+      }
+    }
+    for (const p of PREFIXES_DE) if (low.startsWith(p) && low.length - p.length >= 3) {
+      const v = low.slice(p.length);
+      for (const f of [/^(ge|zu)/.test(v) && v.length > 4 ? v.slice(2) : "", v]) if (f) for (const [h, c, weak, g] of verb(f).slice(0, 1)) {      // hinaus-zu-schaukeln
+        out = readingsOf(Lg, p + h).filter(r => "vz".includes(r[1]));
+        if (out.length) return out;
+        if (ADVERBS_DE.has(p)) return [[p + h, c, weak, `${firstOf(g)} ${ADVERBS_DE.get(p)}`]];
+      }
+    }
+    const g = partsDe(Lg, form, cap, look);
+    return g ? [[form, cap ? "n" : "a", false, g]] : [];
+  }
+  /** What a compound is made of: "door + gap", "eight + clock + train"; "" if it cannot be told. */
+  function partsDe(Lg, word, cap, look, deep = true) {
+    const firsts = new Map();
+    for (let i = cap ? 3 : 4; i < word.length - (cap ? 2 : 3); i++) {
+      const h = word.slice(0, i);
+      for (const x of new Set([h, h.replace(/(s|es|n|en)$/, "")])) if (x.length >= 3) {
+        [big(x), big(x) + "e", x.toLowerCase(), x.toLowerCase() + "en", x.toLowerCase() + "n"].forEach((f, k) => {
+          if (k > 2 && !(k === 3 || /(el|er)$/.test(x.toLowerCase()))) return;               // wandern
+          const rs = readingsOf(Lg, f).filter(r => ["n", "n", "avzrm", "vz", "vz"][k].includes(r[1]));
+          if (rs.length && (!firsts.has(i) || firsts.get(i)[0] > (k > 1))) firsts.set(i, [k > 1, shortGloss(rs[0][3])]);
+        });
+      }
+    }
+    for (const other of [false, true]) for (const [i, [o, start]] of firsts) if (o === other) {      // the first part a noun, else another word
+      const rest = word.slice(i);
+      let tail = cap ? look(big(rest), "n") : look(rest, "avz");
+      if (cap && !tail.length) tail = readingsOf(Lg, rest).filter(r => "vz".includes(r[1]));
+      if (tail.length) return `${start} + ${shortGloss(tail[0][3])}`;
+    }
+    if (deep && cap) for (const [i, [, start]] of firsts) {
+      const rest = partsDe(Lg, big(word.slice(i)), cap, look, false);
+      if (rest) return `${start} + ${rest}`;
+    }
+    return "";
+  }
+
+  /** What else a written form can be: [headword, class, meaning] of its other readings, not the rare ones. */
+  const otherReadings = (Lg, form, key, head, cls) => optionsOf(Lg, form, key).filter(o => !o[2] && o[1] !== "x" && (o[0] !== head || o[1] !== cls)
+    && !("vz".includes(cls) && cls && "vz".includes(o[1]) && o[0] === head)).map(o => [o[0], o[1], o[3]]);
+
+  /** Whether verb k has a reflexive pronoun, by where the pronouns stand. */
+  function reflexive(lang, s, k) {
+    const ts = s.tokens, t = ts[k];
+    if (lang === "es") return t.extra.some(x => SELF_ES.has(x)) || (k > 0 && SELF_ES.has(ts[k - 1].key));
+    if (lang === "fr") {
+      for (let j = k - 1; j > Math.max(-1, k - 5); j--) {
+        if (SELF_FR.has(ts[j].key)) return ts[j].key === "se" || (j > 0 && ["je", "tu", "nous", "vous"].includes(ts[j - 1].key));
+        if (!SELF_FR_GO_ON.has(ts[j].key)) return false;
+      }
+    }
+    if (lang === "de") {
+      for (const step of [-1, 1]) {
+        for (let j = k + step; j >= 0 && j < ts.length && Math.abs(j - k) <= 12; j += step) {
+          const [a, b] = step < 0 ? [ts[j], ts[j + 1]] : [ts[j - 1], ts[j]];
+          if (STOPS.test(s.text.slice(a.end, b.start))) break;
+          if (ts[j].key === "sich") return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function afterModal(ts, k, text) {
+    if (["be", "have", "do"].includes(ts[k].key)) return false;
+    const low = i => ts[i].text.toLowerCase();
+    let j = k - 1;
+    while (j > 0 && INSIDE_EN.has(low(j))) j--;
+    const w = j >= 0 ? low(j) : "";
+    if (!(MODALS_EN.has(w) || (j < k - 1 && ["do", "does", "did"].includes(w))) || (j && OWNED_EN.has(low(j - 1)))) return false;
+    for (let i = j; i < k; i++) if (gapTag(text.slice(ts[i].end, ts[i + 1].start))) return false;
+    return true;
+  }
+  function tagsOf(Lg, s) {
+    const items = [], at = [];
+    let last = 0;
+    s.tokens.forEach((t, i) => {
+      const g = gapTag(s.text.slice(last, t.start));
+      if (g) items.push(g);
+      last = t.end;
+      at.push(items.length);
+      if (t.key === null) items.push("N");
+      else if (t.extra.length) items.push("v");
+      else {
+        const strong = [], weak = [];
+        for (const [, c, w] of optionsOf(Lg, t.text, t.key)) (w ? weak : strong).push(c);
+        const can = [...new Set([...strong, ...weak.filter(c => !strong.includes(c)).map(c => c.toUpperCase())])].join("");
+        const classes = can.toLowerCase();
+        if (Lg.lang === "en" && classes.includes("v") && !classes.includes("r") && afterModal(s.tokens, i, s.text)) items.push("v");
+        else items.push([CASED.has(Lg.lang) && (i || upper(first(t.key))) ? t.text : t.text.toLowerCase(), can]);
+      }
+    });
+    const g = gapTag(s.text.slice(last));
+    if (g) items.push(g);
+    const y = tagItems(Lg, items);
+    return at.map(i => y[i]);
+  }
+
+  function readAlone(Lg, s, k, tag) {
+    const t = s.tokens[k], opts = optionsOf(Lg, t.text, t.key);
+    if (!opts.length) return null;
+    for (const c of FITS[tag]) {
+      const fit = opts.filter(o => o[1] === c || (c === "v" && o[1] === "z"));
+      if (!fit.length) continue;
+      let own = fit.filter(o => o[0] === fit[0][0]);
+      if (own.length > 1) {
+        const want = reflexive(Lg.lang, s, k) ? "z" : "v", mine = own.filter(o => o[1] === want);
+        if (mine.length) own = mine;
+      }
+      return [own[0][0], own[0][1], own[0][3]];
+    }
+    return [opts[0][0], opts[0][1], opts[0][3]];
+  }
+
+  /** Whether there is punctuation, or nothing, between tokens j and j + 1. */
+  const stopAfter = (s, j) => j < 0 || j + 1 === s.tokens.length || STOPS.test(s.text.slice(s.tokens[j].end, s.tokens[j + 1].start));
+
+  /** [[token, reading]] of the longest fixed phrase that starts at token i. */
+  function readPhrase(Lg, s, i, tag) {
+    const ts = s.tokens, short = SHORT[Lg.lang] || {}, between = BETWEEN[Lg.lang];
+    const low = j => ts[j].text.toLowerCase();
+    const found = [...("vuV".includes(tag) && Lg.phrases.get("=" + ts[i].key) || []), ...(Lg.phrases.get(low(i)) || [])];
+    for (const [words, mask, reading] of found) {
+      const verb = "vz".includes(reading[1]), at = [i];
+      let j = i;
+      for (const w of words.slice(1)) {
+        j++;
+        while (verb && between && j < ts.length && between.has(low(j)) && low(j) !== w) j++;
+        if (j >= ts.length || s.text.slice(ts[j - 1].end, ts[j].start).replace(/[ \n-]/g, "") || (low(j) !== w && short[low(j)] !== w)) break;
+        at.push(j);
+      }
+      if (at.length === words.length && (reading[1] !== "z" || reflexive(Lg.lang, s, i))
+          && (reading[1] !== "i" || (stopAfter(s, i - 1) && stopAfter(s, j)))) return at.map((q, n) => [q, reading]).filter((_, n) => mask[n] === "1");
+    }
+    return [];
+  }
+
+  /** [[token, reading]] of a German verb and its prefix at the end of the clause: "stand ... auf". */
+  function readSeparated(Lg, s, k, verb) {
+    const ts = s.tokens;
+    for (let j = k + 1; j < ts.length; j++) {
+      if (stopAfter(s, j - 1)) break;
+      const p = ts[j].text;
+      if (PREFIXES.has(p) && (stopAfter(s, j) || GO_ON.has(ts[j + 1].text))) {
+        const rs = readingsOf(Lg, p + verb).filter(r => "vz".includes(r[1]));
+        if (rs.length) {
+          const want = reflexive(Lg.lang, s, k) ? "z" : "v", r = rs.find(x => x[1] === want) || rs[0];
+          return [[k, [r[0], r[1], r[3]]], [j, [r[0], r[1], r[3]]]];
+        }
+      }
+    }
+    return [];
+  }
+
+  /** [headword, class, gloss] for each token in its sentence, null for a name or an unknown word. */
+  function readSentence(Lg, s) {
+    if (!Lg.read.has(s)) {
+      let out;
+      if (!Lg.tagger) out = s.tokens.map(t => { const g = t.key === null ? "" : glossOf(Lg, t.key, [t.text]); return g ? [t.key, "x", g] : null; });
+      else {
+        const tags = tagsOf(Lg, s), other = new Map();
+        out = s.tokens.map((t, k) => t.key === null ? null : readAlone(Lg, s, k, tags[k]));
+        s.tokens.forEach((t, i) => {
+          if (t.key === null || other.has(i)) return;
+          if (Lg.lang === "de" && "vu".includes(tags[i]) && out[i]) for (const [j, r] of readSeparated(Lg, s, i, out[i][0])) other.set(j, r);
+          for (const [j, r] of readPhrase(Lg, s, i, tags[i])) if (!other.has(j)) other.set(j, r);
+        });
+        for (const [k, r] of other) out[k] = r;
+      }
+      Lg.read.set(s, out);
+    }
+    return Lg.read.get(s);
+  }
+
+  /** [headword, class, meaning] of word w at token k of sentence s: the token's word, or a pronoun attached to it. */
+  function meaningAt(Lg, s, k, w) {
+    const t = s.tokens[k];
+    return (w === t.key && readSentence(Lg, s)[k]) || [w, "", glossOf(Lg, w, [t.text])];
+  }
+
+  // ------------------------------------------------------------------ glosses
+  /** The meaning to put under a word: the first equivalent of its first sense that fits, without what is in
+   * brackets; if none does, the first one, cut at a space (readfirst/meanings.py). */
+  const ROOM = {en: 28};                               // an English word is explained by a definition, which needs more room
+  function shortGloss(g, limit = 20) {
+    if (!g) return "";
+    const sense = g.split("; ")[0], plain = sense.replace(/\s*\([^()]*\)/gu, "").trim(), verb = plain.startsWith("to ");
+    const parts = (plain || sense.replace(/[()]/g, "")).split(/, /u).map(p => pyStrip(p)).filter(p => p);
+    const fit = parts.map((p, i) => (verb && i && !p.startsWith("to ") ? "to " + p : p)).find(p => [...p].length <= limit);
+    if (fit) return fit;
+    if ([...(parts[0] || "")].length <= limit + 8) return parts[0] || "";
+    const cs = [...parts[0]].slice(0, limit + 7), at = cs.lastIndexOf(" ");
+    return (at > limit / 2 ? cs.slice(0, at) : cs).join("")
+      .replace(/( (an?|the|of|in|on|at|to|for|with|by|from|and|or|as|that|which|who|is|are|its|than))+$/, "").replace(/[ ,;]+$/, "") + "…";
+  }
+  /** The meaning of a word outside any sentence: its most usual part of speech. */
+  function glossOf(Lg, lemma, forms = []) {
+    const own = k => Object.prototype.hasOwnProperty.call(Lg.gloss, k);
+    for (const k of [lemma, lemma.toLowerCase(), ...forms, ...forms.map(f => f.toLowerCase())]) {
+      if (own(k)) return CJK.has(Lg.lang) ? Lg.gloss[k] : classLines(Lg.gloss[k])[0][2];
+    }
+    if (!CJK.has(Lg.lang)) for (const f of [lemma, ...forms]) { const o = optionsOf(Lg, f, lemma); if (o.length) return o[0][3]; }
     return "";
   }
   const escHtml = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;"}[c]));
@@ -521,22 +976,24 @@
    * its pages with every word to gloss marked (pack.py's pack_data). With `all`, words already
    * learned or known are marked too (kind 3), so the reader can show any word's meaning on tap. */
   function packData(doc, course, Lg, {all = false} = {}) {
-    const forms = new Map();
-    for (const p of doc.paragraphs.slice(doc.start)) for (const ds of p.sentences) for (const t of ds.tokens) {
-      if (t.key === null) continue;
-      if (!forms.has(t.key)) forms.set(t.key, new Map());
-      const m = forms.get(t.key);
+    const forms = new Map(), idOf = (w, [head, cls]) => `${w}\0${head}\0${cls}`;
+    for (const p of doc.paragraphs.slice(doc.start)) for (const ds of p.sentences) ds.tokens.forEach((t, k) => {
+      if (t.key === null) return;
+      const id = idOf(t.key, meaningAt(Lg, ds, k, t.key));
+      if (!forms.has(id)) forms.set(id, new Map());
+      const m = forms.get(id);
       m.set(t.text, (m.get(t.text) || 0) + 1);
-    }
+    });
     const ids = new Map(), words = [];
-    const wid = w => {
-      if (!ids.has(w)) {
-        const f = forms.has(w) ? [...forms.get(w)].map((e, i) => [e[0], e[1], i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, 3) : [];
-        const g = glossOf(Lg, w, f.map(x => x[0]));
-        ids.set(w, words.length);
-        words.push([w, f.length ? f[0][0] : w, g, shortGloss(g)]);
+    const wid = (ds, k, w) => {
+      const use = meaningAt(Lg, ds, k, w), id = idOf(w, use);
+      if (!ids.has(id)) {
+        let form = w, most = 0;
+        for (const [f, n] of forms.get(id) || []) if (n > most) { most = n; form = f; }
+        ids.set(id, words.length);
+        words.push([use[0], form, use[2], shortGloss(use[2], ROOM[Lg.lang])]);
       }
-      return ids.get(w);
+      return ids.get(id);
     };
     const known = course.known, learnedBefore = new Set(known);
     const sessions = [];
@@ -547,17 +1004,17 @@
         const ps = [];
         for (const ds of doc.paragraphs[i].sentences) {
           const spans = [];
-          for (const t of ds.tokens) {
-            if (t.key === null) continue;
+          ds.tokens.forEach((t, k) => {
+            if (t.key === null) return;
             const ws = [t.key, ...t.extra];
             const n1 = ws.find(w => nw.has(w));
-            if (n1 !== undefined) spans.push([t.start, t.end, 1, wid(n1)]);
+            if (n1 !== undefined) spans.push([t.start, t.end, 1, wid(ds, k, n1)]);
             else {
               const n2 = ws.find(w => !course.learned.has(w) && !known.has(w));
-              if (n2 !== undefined) spans.push([t.start, t.end, 2, wid(n2)]);
-              else if (all) spans.push([t.start, t.end, 3, wid(t.key)]);
+              if (n2 !== undefined) spans.push([t.start, t.end, 2, wid(ds, k, n2)]);
+              else if (all) spans.push([t.start, t.end, 3, wid(ds, k, t.key)]);
             }
-          }
+          });
           ps.push([ds.text, spans]);
           sentList.push([ds, new Set(wordsOf(ds).filter(w => !known.has(w)))]);
         }
@@ -584,8 +1041,9 @@
           });
           ds = best[0]; lft = left(best[1]);
         }
-        const spans = ds.tokens.filter(t => t.key !== null && (t.key === w || t.extra.includes(w))).map(t => [t.start, t.end, w]);
-        learn.push([wid(w), mark(ds.text, spans, new Set([w])), lft]);
+        const at = ds.tokens.map((t, k) => k).filter(k => ds.tokens[k].key !== null && (ds.tokens[k].key === w || ds.tokens[k].extra.includes(w)));
+        const spans = at.map(k => [ds.tokens[k].start, ds.tokens[k].end, w]);
+        learn.push([wid(ds, at[0], w), mark(ds.text, spans, new Set([w])), lft]);
       }
       for (const w of nw) learnedBefore.add(w);
       let glosses = 0;
@@ -1023,7 +1481,7 @@
   const api = {CJK, segment, pagesOf, pageSentences, pageCounts, introductionsOn, assignPages, afterIntroduction, introductionPlan, introducer, occurrencesFrom, simulate,
                MEMORY, recall, remember, memoryOf, memoryObservations, memoryLogLik, fitMemory, memoryCalibration, readerMemory, loadLanguage, lemmaOf, stripGutenberg, splitParagraph, tokenSpans, isHeading, paragraphsFromText,
                analyze, sessionsOf, wordsOf, storyUnits, rentOrBuyRule, greedy, unlockOrder, buildCourse, courseStats,
-               tradeoff, rankedLemmas, knownKeys, shortGloss, glossOf, packData, KEEP};
+               tradeoff, rankedLemmas, knownKeys, ROOM, shortGloss, glossOf, tagsOf, readSentence, meaningAt, otherReadings, packData, KEEP};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.Readfirst = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

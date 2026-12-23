@@ -14,7 +14,10 @@
            the clitic split treats them as unknown, as Python does.
   freq     the 30,000 most common written forms, most common first: the app maps them onto a
            book's words to estimate what a learner knows.
-  gloss    short English meanings, for the forms and dictionary forms above.
+  gloss    short English meanings, for the forms and dictionary forms above: a line per part of speech
+           ("n traveller\\na travelling", see readfirst/dictionary.py).
+  also     (encoded like lemmas) the other words a form can belong to; phrases, tagger: fixed phrases and
+           the part-of-speech tagger's model, as readfirst/dictionary.py compiles them.
 
 Chinese (zh) differs: words are not inflected, so `lemmas` maps traditional characters and words to
 simplified ones (CC-CEDICT); `freq` is wordfreq's list of words, for modern Chinese, and
@@ -39,6 +42,7 @@ from wordfreq import get_frequency_dict, top_n_list
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from readfirst.dictionary import CLASSICAL, COMPOUNDS_CLASSICAL, DICTS, OVERRIDES, SOURCES, load  # noqa: E402
+from readfirst.meanings import PREFIXES, Meanings, first_of  # noqa: E402
 from readfirst.text import CLITICS_ES, KEEP  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "data"
@@ -90,10 +94,9 @@ def build(lang: str) -> dict:
         add(w)
         if lang == "de":
             add(w.capitalize())
-    extra = DICTS / f"{lang}-forms.json.gz"
-    if extra.exists():                     # rarer forms from the dictionary (French: Wiktionary's inflections)
+    if lang == "fr":                       # rarer inflected forms, from Wiktionary (passé simple, subjunctive)
         listed = set(table) | identity
-        for f, head in json.loads(gzip.open(extra, "rt", encoding="utf-8").read()).items():
+        for f, head in load("fr", "inflected").items():
             f, head = f.lower(), head.lower()
             if f not in listed and f != head and simplemma.lemmatize(f, lang=lang) in (f, head):
                 table[f] = head
@@ -103,20 +106,30 @@ def build(lang: str) -> dict:
         for k in DefaultDictionaryFactory().get_dictionary("de"):
             if "ß" in k and k.lower().replace("ß", "ss") in wordset:
                 add(k)
-    out = {"lang": lang, "version": 1, "lemmas": encode(table)}
+    out = {"lang": lang, "version": 2, "lemmas": encode(table)}
     if lang == "es":
         known = sorted(w for w in identity
                        if (w.endswith(CLITICS_ES) or VERB.search(w)) and simplemma.is_known(w, lang="es"))
         out["known"] = "\n".join(known)
         out["ruled"] = "\n".join(sorted(w for w in table if not simplemma.is_known(w, lang="es")))
     out["freq"] = "\n".join(top_n_list(lang, N_FREQ, wordlist="large"))
-    # glosses for every dictionary form and written form the app can produce
+    # the meanings of every dictionary form and written form the app can produce
     d = load(lang)
-    keys = set(table.values()) | identity | set(KEEP.get(lang, ())) | set(OVERRIDES.get(lang, {}))
+    keys = set(table) | set(table.values()) | identity | set(KEEP.get(lang, ())) | set(OVERRIDES.get(lang, {}))
     keys |= {k.lower() for k in keys}
-    keys |= {f for f, lemma in table.items() if lemma not in d and lemma.lower() not in d}   # a form's own entry
-    gl = {k: d[k] for k in sorted(keys) if k in d}
-    out["gloss"] = gl
+    also = {f: hs for f, hs in load(lang, "forms").items() if f in keys}
+    keys |= {h.lstrip("!").split("/")[0] for hs in also.values() for h in hs.split("|")}
+    if lang == "de":                       # "stand ... auf" is aufstehen
+        verbs = {k for k in keys if k in d and re.search(r"^[vz]", d[k], re.M)}
+        keys |= {h for h in d if any(h.startswith(p) and h[len(p):] in verbs for p in PREFIXES)}
+    # and of the rarer words the lemmatizer knows (for French, whose list is short, of all), but for those the app
+    # can tell from their parts: Morgennebel, "morning + mist"
+    M = Meanings(lang, {"": {k: d[k] for k in keys if k in d}, "forms": also}, lambda w: table.get(w, w))
+    told = lambda k: any((any if " + " in g else all)(w in d[k] for w in re.findall(r"\w{3,}", first_of(g))) for _, _, _, g in M.options(k, k)[:1])
+    keys |= {k for k in d if k not in keys and (lang == "de" or k.islower())
+             and (lang == "fr" or simplemma.is_known(k, lang=lang)) and not told(k)}
+    out["gloss"] = {k: d[k] for k in sorted(keys) if k in d}
+    out["also"], out["phrases"], out["tagger"] = encode(also), load(lang, "phrases"), load(lang, "tagger")
     out["source"] = SOURCES.get(lang, "")
     out["licences"] = LICENCES
     return out

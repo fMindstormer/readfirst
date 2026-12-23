@@ -408,7 +408,7 @@ async function analyse(lang, start) {
     if (!A.formOf.has(t.key)) A.formOf.set(t.key, t.text);
   }
   A.ranked = R.rankedLemmas(A.Lg, [...A.lemmas].sort());
-  A.glosses = new Map();
+  A.glosses = new Map(); A.taught = new Map();
   A.busy = "";
 }
 /** Fixes on top of the shared analysis: the parts of a hyphenated name ("Thunder-ten-tronckh") are the
@@ -441,59 +441,9 @@ function tidyTokens(doc, Lg) {
   }
   if (Lg.lang !== "de") return;
   const names = new Set();
-  for (const [k, n] of count) if (n >= 2 && /^\p{Lu}/u.test(k) && !lower.has(k) && !R.glossOf(Lg, k) && !fallbackGloss(Lg, k, k)) names.add(k);
+  for (const [k, n] of count) if (n >= 2 && /^\p{Lu}/u.test(k) && !lower.has(k) && !R.glossOf(Lg, k)) names.add(k);
   for (const p of doc.paragraphs) for (const s of p.sentences) for (const t of s.tokens) if (names.has(t.key)) { t.key = null; t.extra = []; }
   for (const k of names) doc.names.add(k);
-}
-/** A meaning for a word the dictionary lacks: in Spanish without its attached pronouns ("ponerse",
- * "díjole") or diminutive ending ("ojuelos"), or as another gender or a participle; in German, as the two
- * halves of a compound noun ("Wohnzimmertür": living room + door). */
-function fallbackGloss(Lg, w, form) {
-  const get = k => (k && Object.prototype.hasOwnProperty.call(Lg.gloss, k) ? Lg.gloss[k] : "");
-  const look = k => get(k) || get(R.lemmaOf(Lg, k)) || get(R.lemmaOf(Lg, k).toLowerCase());
-  if (Lg.lang === "es") {
-    const plain = x => x.normalize("NFD").replace(/[̀́]/g, "").normalize("NFC");
-    for (const x of new Set([w, (form || "").toLowerCase()])) {
-      if (!x) continue;
-      const bare = x.replace(/(?:se|me|te|nos|os|le|les|lo|la|los|las)+$/u, "");
-      const dim = x.replace(/(?:ecill|ecit|cill|cit|ill|it|uel)([oa])s?$/u, "");
-      const cands = [bare, plain(bare), x.replace(/a(s?)$/u, "o$1"), x.replace(/ado$/u, "ar"), x.replace(/ido$/u, "er"), x.replace(/ido$/u, "ir")];
-      if (dim !== x) cands.push(dim + "o", dim + "a", dim + "e", dim);
-      for (const c of cands) if (c && c !== x && c.length > 1) { const g = look(c); if (g) return g; }
-    }
-  }
-  if (Lg.lang === "fr") {
-    for (const c of [w + "e", w + "'hui", w.replace(/qu$/u, "que")]) { const g = look(c); if (g) return g; }
-  }
-  if (Lg.lang === "de") {                                            // old spelling (wußte), endings (bogenförmigen), -in
-    const v = w.replace(/ß/gu, "ss");
-    if (v !== w) { const g = look(v); if (g) return g; }
-    const ends = /^\p{Lu}/u.test(w) ? ["innen", "in"] : ["enden", "ende", "end", "sten", "ster", "stes", "stem", "ste", "en", "es", "er", "em", "e", "n", "s"];
-    for (const e of ends) {
-      if (!w.endsWith(e) || [...w].length - e.length < 3) continue;
-      const b = w.slice(0, -e.length);
-      const g = get(b) || look(b) || (e.startsWith("end") ? look(b + "en") : "");
-      if (g) return g;
-    }
-  }
-  if (Lg.lang === "de" && /^\p{Lu}/u.test(w)) {
-    const short = g => R.shortGloss(g, 20);
-    const cap = x => x[0].toUpperCase() + x.slice(1);
-    const noun = x => get(x) || get(R.lemmaOf(Lg, x));              // a capitalized dictionary word
-    const chars = [...w];
-    for (let i = 3; i <= chars.length - 3; i++) {
-      const tail = cap(chars.slice(i).join(""));
-      const tg = noun(tail);
-      if (!tg) continue;
-      const head = chars.slice(0, i).join("");
-      for (const h of new Set([head, head.replace(/(?:s|es|n|en)$/u, "")])) {
-        if ([...h].length < 3) continue;
-        const hg = get(h) || get(cap(h.toLowerCase())) || get(h + "e") || get(h.toLowerCase()) || get(h.toLowerCase() + "en") || get(h.toLowerCase() + "n");
-        if (hg) return `${short(hg)} + ${short(tg)}`;
-      }
-    }
-  }
-  return "";
 }
 function knownForLevel(n, plus = [], minus = []) {
   const k = new Set();
@@ -511,24 +461,47 @@ function shareKnown(known, from, to) {
   }
   return tok ? kn / tok : 1;
 }
-/** The meaning shown under a word: the first sense, without explanations in brackets, short (longer
- * in Chinese, where it starts with the pinyin). */
-function tiny(g, limit = A.Lg && R.CJK.has(A.Lg.lang) ? 26 : 18) {
+/** The meaning shown under a word (in Chinese it starts with the pinyin). */
+function tiny(g) {
+  if (!A.Lg || !R.CJK.has(A.Lg.lang)) return R.shortGloss(g, A.Lg && R.ROOM[A.Lg.lang]);
   let s = R.shortGloss(g, 80);
   const inner = (s.match(/\(([^()]*)\)?/) || [, ""])[1];
-  s = s.replace(/\[[^\]]*\]?/g, "").replace(/\([^()]*\)/g, "").replace(/\(.*$/, "").replace(/\s(?:sb|sth|so|jdn|etw)\b\.?(?:\/(?:sb|sth)\.?)?/g, "")
-    .replace(/\s+/g, " ").trim().replace(/[,;:]$/, "");
+  s = s.replace(/\[[^\]]*\]?/g, "").replace(/\([^()]*\)/g, "").replace(/\(.*$/, "").replace(/\s+/g, " ").trim().replace(/[,;:]$/, "");
   if (!s) s = inner.trim();
   else if (/·$/.test(s)) s += " " + inner.trim();                    // "le · (completed action marker)"
-  return [...s].length <= limit ? s : [...s].slice(0, limit - 1).join("").trim() + "…";
+  return [...s].length <= 26 ? s : [...s].slice(0, 25).join("").trim() + "…";
 }
 /** Words worth learning that have a meaning to show: a word without one is never introduced. */
 const withMeaning = set => new Set([...set].filter(w => gloss(w, A.formOf.get(w))));
 function gloss(w, form) {
   const k = w + "\u0001" + (form || "");
-  if (!A.glosses.has(k)) A.glosses.set(k, R.glossOf(A.Lg, w, form ? [form] : []) || fallbackGloss(A.Lg, w, form));
+  if (!A.glosses.has(k)) A.glosses.set(k, R.glossOf(A.Lg, w, form ? [form] : []));
   return A.glosses.get(k);
 }
+/** What word w means where it stands, token k of sentence s: [headword, part of speech, meaning]. The
+ * headword can be another than w: a phrase it is in ("sin embargo"), or the verb a form is of there. */
+const meaningAt = (s, k, w) => R.meaningAt(A.Lg, s, k, w);
+/** What a word being learned meant on the page that introduced it. */
+function taught(w) {
+  const c = A.st.intro[w] || {}, id = `${w}\u0001${c.p}`;
+  if (!A.taught.has(id)) {
+    let m = null;
+    if (A.pages[c.p]) for (const s of R.pageSentences(A.doc, A.pages[c.p])) {
+      const k = s.tokens.findIndex(t => t.key === w || (t.key !== null && t.extra.includes(w)));
+      if (k >= 0) { m = meaningAt(s, k, w); break; }
+    }
+    A.taught.set(id, m || [w, "", gloss(w, c.f)]);
+  }
+  return A.taught.get(id);
+}
+/** Whether two meanings have no word in common: "wine" and "to come". */
+function apart(a, b) {
+  const words = g => (g.toLowerCase().replace(/\([^()]*\)/g, "").match(/\p{L}{3,}/gu) || []);
+  const seen = new Set(words(a)), other = words(b);
+  return seen.size > 0 && other.length > 0 && !other.some(x => seen.has(x));
+}
+const CLASS_NAMES = {n: "noun", v: "verb", z: "verb, with a reflexive pronoun", a: "adjective", r: "adverb", e: "preposition", c: "conjunction",
+  p: "pronoun", d: "determiner", m: "number", i: "interjection"};
 
 // ---------------------------------------------------------- onboarding
 function levelOptions() {
@@ -786,36 +759,39 @@ function dueWords() {
 function renderPageText(p, fresh) {
   const st = A.st, known = knownSet(), freshSet = new Set(fresh), shown = new Set();
   const under = st.hints === "under", modes = modesOn(p).m;
+  A.reads = [];                                      // the meaning of each word on the page, for the pop-up
   let html = "";
   for (const [pi, a, b] of A.pages[p].pieces) {
     const par = A.doc.paragraphs[pi];
     const inner = par.sentences.slice(a, b).map(s => {
       let out = "", at = 0;
-      for (const t of s.tokens) {
-        if (t.key === null) continue;               // a name: plain text
+      s.tokens.forEach((t, k) => {
+        if (t.key === null) return;                 // a name: plain text
         out += esc(s.text.slice(at, t.start));
         at = t.end;
-        const word = esc(t.text), ws = [t.key, ...t.extra];
-        const nw = ws.find(w => freshSet.has(w) && !known.has(w));
-        if (nw !== undefined) {                      // introduced on this page
-          const g = tiny(gloss(nw, t.text));
-          if (!shown.has(nw) && g) { shown.add(nw); out += `<ruby class="w-new" data-w="${esc(nw)}"><span class="w-hl">${word}</span><rt>${esc(g)}</rt></ruby>`; }
-          else out += `<span class="w-new" data-w="${esc(nw)}">${word}</span>`;
-          continue;
+        const ws = [t.key, ...t.extra], unknown = ws.filter(w => !known.has(w));
+        const w = ws.find(x => freshSet.has(x) && !known.has(x)) || unknown.find(x => !st.intro[x]) || unknown[0] || t.key;
+        const m = meaningAt(s, k, w), g = tiny(m[2]), id = `${w}\u0001${m[0]}\u0001${m[1]}`;
+        const data = `data-w="${esc(w)}" data-m="${A.reads.push(m) - 1}"`, word = esc(t.text);
+        const plain = cls => `<span${cls ? ` class="${cls}"` : ""} ${data}>${word}</span>`;
+        const ruby = (cls, inside = word) => `<ruby class="${cls}" ${data}>${inside}<rt>${esc(g)}</rt></ruby>`;
+        const once = () => g && !shown.has(id) && shown.add(id);
+        if (!unknown.length) { out += plain(""); return; }
+        if (freshSet.has(w)) {                       // introduced on this page
+          const first = !shown.has(w), other = first || apart(m[2], taught(w)[2]);
+          shown.add(w);
+          out += other && once() ? ruby("w-new", `<span class="w-hl">${word}</span>`) : plain("w-new");
+          return;
         }
-        const unknown = ws.filter(w => !known.has(w));
-        if (!unknown.length) { out += `<span data-w="${esc(t.key)}">${word}</span>`; continue; }
-        const rare = unknown.find(w => !st.intro[w]);
-        if (rare === undefined) {                    // being learned
-          const w = unknown[0], mode = modes.get(w), g = tiny(gloss(w, t.text));
-          if (mode === "show" && g && !shown.has(w)) { shown.add(w); out += `<ruby class="w-learn w-fade" data-w="${esc(w)}">${word}<rt>${esc(g)}</rt></ruby>`; }
-          else if (mode === "check" && !shown.has(w)) { shown.add(w); out += `<span class="w-learn w-check" data-w="${esc(w)}">${word}</span>`; }
-          else out += `<span class="w-learn" data-w="${esc(w)}">${word}</span>`;
-          continue;
+        if (st.intro[w]) {                           // being learned; in another sense than it was taught in, with its meaning
+          const mode = modes.get(w), first = !shown.has(w);
+          if (apart(m[2], taught(w)[2])) { out += once() ? ruby("w-learn w-fade") : plain("w-learn"); return; }
+          shown.add(w);
+          out += mode === "show" && first && g ? ruby("w-learn w-fade") : plain(mode === "check" && first ? "w-learn w-check" : "w-learn");
+          return;
         }
-        const g = tiny(gloss(rare, t.text));
-        out += under && g ? `<ruby class="w-hint" data-w="${esc(rare)}">${word}<rt>${esc(g)}</rt></ruby>` : `<span class="w-tap" data-w="${esc(rare)}">${word}</span>`;
-      }
+        out += under && g ? ruby("w-hint") : plain("w-tap");
+      });
       return out + esc(s.text.slice(at));
     }).join(R.CJK.has(st.lang) ? "" : " ");
     html += par.heading ? `<h2>${inner}</h2>` : `<p>${inner}</p>`;
@@ -846,8 +822,8 @@ function viewRead() {
     <section class="panel recap" aria-labelledby="recap-h">
       <h2 id="recap-h">New on this page</h2>
       <ul>${fresh.map(w => {
-        const isKnown = known.has(w), c = st.intro[w], g = gloss(w, c.f);
-        return `<li class="${isKnown ? "known" : ""}"><span class="lw" lang="${st.lang}">${esc(w)}</span>
+        const isKnown = known.has(w), [head, , g] = taught(w);
+        return `<li class="${isKnown ? "known" : ""}"><span class="lw" lang="${st.lang}">${esc(head)}</span>
           <span class="lm">${g ? esc(g) : `<a href="${wiktionary(st.lang, w)}" target="_blank" rel="noopener">look it up</a>`}</span>
           <button class="btn quiet knew" type="button" data-act="knew" data-w="${esc(w)}">${isKnown ? "Undo" : "I knew it"}</button></li>`;
       }).join("")}</ul>
@@ -915,13 +891,13 @@ function viewReview() {
     <p class="meta">${rv.total ? `${plural(rv.total, "word")} reviewed${rv.forgot ? `; ${rv.forgot} will come back sooner` : ""}.` : "A word comes back here when you’re likely to have forgotten it and the book won’t show it again soon."}</p>
     <div class="acts"><button class="btn primary" type="button" data-act="to-page">Back to page ${fmt(A.cur + 1)}</button></div></div>`;
   const c = st.intro[it.w] || {};
-  const g = gloss(it.w, c.f);
+  const [head, , g] = taught(it.w);
   return `
   <div class="row" style="justify-content:space-between"><span class="eyebrow">Review</span><span class="meta tnum">${Math.min(rv.done + 1, rv.total)} of ${rv.total}</span></div>
   <div class="bar" aria-hidden="true"><i style="width:${Math.round(100 * rv.done / Math.max(1, rv.total))}%"></i></div>
   <div class="card">
     <p class="ex" lang="${st.lang}">${c.x || `<b>${esc(it.w)}</b>`}</p>
-    ${rv.shown ? `<div class="ans"><span class="lemma" lang="${st.lang}">${esc(it.w)}</span><span class="mean">${g ? esc(g) : `<a href="${wiktionary(st.lang, it.w)}" target="_blank" rel="noopener">Look it up on Wiktionary</a>`}</span></div>
+    ${rv.shown ? `<div class="ans"><span class="lemma" lang="${st.lang}">${esc(head)}</span><span class="mean">${g ? esc(g) : `<a href="${wiktionary(st.lang, it.w)}" target="_blank" rel="noopener">Look it up on Wiktionary</a>`}</span></div>
       <div class="acts"><button class="btn" type="button" data-act="forgot">I forgot</button><button class="btn primary" type="button" data-act="remembered">I remembered</button></div>`
     : `<p class="meta">What does the marked word mean?</p><div class="acts"><button class="btn primary" type="button" data-act="show">Show the meaning</button></div>`}
   </div>
@@ -1092,7 +1068,8 @@ function ankiText() {
   const clean = s => String(s).replace(/[\t\n]/g, " ");
   for (const [w, c] of Object.entries(st.intro)) {
     if (st.marked.includes(w)) continue;
-    rows.push([clean(w), clean(gloss(w, c.f) || ""), clean(c.x || ""), "readfirst"].join("\t"));
+    const [head, , g] = taught(w);
+    rows.push([clean(head), clean(g || ""), clean(c.x || ""), "readfirst"].join("\t"));
   }
   return rows.join("\n") + "\n";
 }
@@ -1134,14 +1111,19 @@ function showPop(el) {
   const st = A.st, w = el.dataset.w;
   const base = el.querySelector(".w-hl");
   const form = (base ? base.textContent : el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.textContent : el.textContent).trim();
-  const g = gloss(w, form), known = knownSet().has(w), learning = !!st.intro[w] && !known;
+  const [head, cls, g] = (A.reads && A.reads[+el.dataset.m]) || [w, "", gloss(w, form)], known = knownSet().has(w), learning = !!st.intro[w] && !known;
+  const inflected = form.toLowerCase() !== head.toLowerCase(), phrase = /[ ']/.test(head);
+  const about = [CLASS_NAMES[cls], inflected && (phrase ? `here “${esc(form)}” is part of this phrase` : `dictionary form of “${esc(form)}”`)].filter(Boolean);
+  // its meanings as other parts of speech, in case this one was taken for the wrong one
+  const others = phrase ? [] : R.otherReadings(A.Lg, form, w, head, cls).slice(0, 2);
   A.popWord = w;
-  pop.innerHTML = `<span class="pw" lang="${st.lang}">${esc(w)}</span>
-    ${form.toLowerCase() !== w.toLowerCase() ? `<span class="meta">dictionary form of “${esc(form)}”</span>` : ""}
+  pop.innerHTML = `<span class="pw" lang="${st.lang}">${esc(head)}</span>
+    ${about.length ? `<span class="meta">${about.join("; ")}</span>` : ""}
     <span>${g ? esc(g) : "Not in the dictionary."}</span>
+    ${others.map(([h, c, x]) => `<span class="meta">Also ${h !== head ? `<span lang="${st.lang}">${esc(h)}</span>, ` : ""}${CLASS_NAMES[c] || "word"}: ${esc(R.shortGloss(x))}</span>`).join("")}
     ${learning ? `<span class="meta">You’re learning this word.</span>` : ""}
     <div class="row"><button class="btn" type="button" data-act="pop-known">${known ? "I don’t know it after all" : "I know this word"}</button>
-    <a href="${wiktionary(st.lang, w)}" target="_blank" rel="noopener">Wiktionary</a></div>`;
+    <a href="${wiktionary(st.lang, head)}" target="_blank" rel="noopener">Wiktionary</a></div>`;
   pop.hidden = false;
   const r = el.getBoundingClientRect(), wdt = pop.offsetWidth, h = pop.offsetHeight;
   pop.style.left = Math.max(16, Math.min(window.innerWidth - wdt - 16, r.left)) + "px";
