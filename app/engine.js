@@ -667,10 +667,21 @@
   const PREFIXES_DE = [...new Set([...PREFIXES, ...ADVERBS_DE.keys()])].sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
 
   /** The first equivalent of a meaning, without what is in brackets. */
-  function firstOf(g) {
-    g = g.split("; ")[0];
-    return (g.replace(/\s*\([^()]*\)/gu, "").trim() || g).split(", ")[0];
+  /** The first sense of a meaning; a "; " inside brackets does not end it: "dry (not wet; arid)". */
+  function firstSense(g) {
+    let depth = 0;
+    for (let i = 0; i < g.length; i++) {
+      depth += (g[i] === "(") - (g[i] === ")");
+      if (g[i] === ";" && depth <= 0 && g[i + 1] === " ") return g.slice(0, i);
+    }
+    return g;
   }
+  /** A sense without what is in brackets, also one inside another or one that was cut. */
+  function bare(g) {
+    for (let last = null; last !== g;) { last = g; g = g.replace(/\s*\([^()]*(\)|$)/gu, ""); }
+    return g.replace(/\)/g, "").trim();
+  }
+  const firstOf = g => (bare(firstSense(g)) || firstSense(g)).split(", ")[0];
 
   /** The readings of a word the dictionaries lack, from the one it is made from: in an old spelling (wußte), with an
    * ending (juckende), with pronouns (díjole), a diminutive (puertecilla: "door (little)"), a verb with an adverb
@@ -716,7 +727,7 @@
         else if (s.endsWith("qu")) stems.push(s.slice(0, -2) + "co", s.slice(0, -2) + "ca");      // riquísimo: rico
         else if (s.endsWith("gu")) stems.push(s.slice(0, -1) + "o", s.slice(0, -1) + "a");        // larguísimo: largo
         for (const f of [...stems, s + "z"]) for (const [h, c, weak, g] of look(f, classes).slice(0, 1)) {
-          return [[h, how ? "r" : c, weak, text.replace("{}", () => (how ? firstOf(g) : g.split("; ")[0]))]];
+          return [[h, how ? "r" : c, weak, text.replace("{}", () => (how ? firstOf(g) : firstSense(g)))]];
         }
       }
       for (const [a, b] of [[/ad[oa]s?$/, "ar"], [/id[oa]s?$/, "ir"], [/id[oa]s?$/, "er"]]) {
@@ -741,7 +752,7 @@
     let out = cap ? look(low) : look(big(form), "n");                                 // das Erfreuliche; gestern abend
     if (out.length) return out;
     if (cap) for (const e of ["innen", "in"]) if (form.endsWith(e) && form.length - e.length >= 3 && (out = look(form.slice(0, -e.length), "n")).length) {
-      return out.slice(0, 1).map(([h, c, w, g]) => [h, c, w, g.split("; ")[0] + " (female)"]);
+      return out.slice(0, 1).map(([h, c, w, g]) => [h, c, w, firstSense(g) + " (female)"]);
     }
     const part = low.match(/^(.{2,}n)d(e[nmrs]?)?$/u);                                // zappelnd
     if (part && (out = look(part[1], "vz")).length) return out;
@@ -942,7 +953,7 @@
   const ROOM = {en: 28};                               // an English word is explained by a definition, which needs more room
   function shortGloss(g, limit = 20) {
     if (!g) return "";
-    const sense = g.split("; ")[0], plain = sense.replace(/\s*\([^()]*\)/gu, "").trim(), verb = plain.startsWith("to ");
+    const sense = firstSense(g), plain = bare(sense), verb = plain.startsWith("to ");
     const parts = (plain || sense.replace(/[()]/g, "")).split(/, /u).map(p => pyStrip(p)).filter(p => p);
     const fit = parts.map((p, i) => (verb && i && !p.startsWith("to ") ? "to " + p : p)).find(p => [...p].length <= limit);
     if (fit) return fit;

@@ -77,10 +77,27 @@ ADVERBS_DE = {"auseinander": "apart", "aneinander": "together", "entgegen": "tow
 PREFIXES_DE = sorted(PREFIXES | set(ADVERBS_DE), key=lambda p: (-len(p), p))
 
 
+def first_sense(g: str) -> str:
+    """The first sense of a meaning; a "; " inside brackets does not end it: "dry (not wet; arid)"."""
+    depth = 0
+    for i, ch in enumerate(g):
+        depth += (ch == "(") - (ch == ")")
+        if ch == ";" and depth <= 0 and g[i + 1:i + 2] == " ":
+            return g[:i]
+    return g
+
+
+def bare(g: str) -> str:
+    """A sense without what is in brackets, also one inside another or one that was cut."""
+    while (out := re.sub(r"\s*\([^()]*(\)|$)", "", g)) != g:
+        g = out
+    return g.replace(")", "").strip()
+
+
 def first_of(g: str) -> str:
     """The first equivalent of a meaning, without what is in brackets."""
-    g = g.split("; ")[0]
-    return re.split(", ", re.sub(r"\s*\([^()]*\)", "", g).strip() or g)[0]
+    g = first_sense(g)
+    return (bare(g) or g).split(", ")[0]
 
 
 ROOM = {"en": 28}                                      # an English word is explained by a definition, which needs more room
@@ -91,8 +108,8 @@ def short_gloss(g: str, limit: int = 20) -> str:
     brackets; if none does, the first one, cut at a space."""
     if not g:
         return ""
-    sense = g.split("; ")[0]
-    plain = re.sub(r"\s*\([^()]*\)", "", sense).strip()
+    sense = first_sense(g)
+    plain = bare(sense)
     parts = [p.strip() for p in (plain or re.sub(r"[()]", "", sense)).split(", ") if p.strip()]
     for i, p in enumerate(parts):
         p = "to " + p if i and plain.startswith("to ") and not p.startswith("to ") else p
@@ -239,7 +256,7 @@ class Meanings:
                     stems += [s[:-1] + "o", s[:-1] + "a"]
                 for f in stems + [s + "z"]:
                     for h, c, weak, g in look(f, classes)[:1]:
-                        return [(h, "r" if text[:3] == "in " else c, weak, text.format(first_of(g) if text[:3] == "in " else g.split("; ")[0]))]
+                        return [(h, "r" if text[:3] == "in " else c, weak, text.format(first_of(g) if text[:3] == "in " else first_sense(g)))]
         for a, b in (("ad[oa]s?$", "ar"), ("id[oa]s?$", "ir"), ("id[oa]s?$", "er")):
             if (f := re.sub(a, b, w)) != w and (out := look(f)):
                 return out
@@ -261,7 +278,7 @@ class Meanings:
             return out
         for e in ("innen", "in") if cap else ():
             if form.endswith(e) and len(form) - len(e) >= 3 and (out := look(form[:-len(e)], "n")):
-                return [(h, c, w, g.split("; ")[0] + " (female)") for h, c, w, g in out[:1]]
+                return [(h, c, w, first_sense(g) + " (female)") for h, c, w, g in out[:1]]
         if (m := re.fullmatch("(.{2,}n)d(e[nmrs]?)?", low)) and (out := look(m[1], "vz")):       # zappelnd
             return out
         for e in ENDS_DE:

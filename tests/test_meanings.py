@@ -9,7 +9,7 @@ import pytest
 
 from readfirst import dictionary
 from readfirst.dictionary import DICTS, GRAMMAR, Evidence, both, compile_en, compile_language, compose, female, read_wiktionary, readings, sense, weigh
-from readfirst.meanings import Meanings, first_of, short_gloss
+from readfirst.meanings import Meanings, first_of, first_sense, short_gloss
 from readfirst.pack import pack_data
 from readfirst.course import build_course
 from readfirst.tagger import Tagger, gap, read_conllu, train, unpack
@@ -307,6 +307,14 @@ def test_short_gloss():
     assert short_gloss("piece of wood that is in a fireplace of some sort") == "piece of wood…"        # not "... that is in a…"
     assert short_gloss("") == ""
     assert first_of("castle (building), palace; fort") == "castle"
+
+
+def test_brackets_do_not_show_in_half():
+    assert first_sense("dry (not wet; arid); barren") == "dry (not wet; arid)" and first_sense("room") == "room"
+    assert short_gloss("dry (not wet; arid); barren") == "dry"                    # a "; " inside brackets ends no sense
+    assert short_gloss("electric vehicle (powered by an accumulator (rechargeable battery))") == "electric vehicle"
+    assert short_gloss("Lebanon (a country in West Asia, in the Middle…") == "Lebanon"                 # cut inside them
+    assert first_of("to flee (to run away; to escape), escape") == "to flee" and short_gloss("(greeting)") == "greeting"
 
 
 def test_readings_of_an_entry():

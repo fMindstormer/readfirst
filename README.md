@@ -87,8 +87,8 @@ samples against the Python implementation (`app/test/export_reference.py`):
 Two things differ. The browser chooses words with the rule (learn every word met six times, then
 patch sentences that need too many glosses), which costs 0% to 1.2% more words than the integer
 program. And it lemmatizes with a table: simplemma applied to the 150,000 most common written forms
-of each language (wordfreq), shipped with the meanings as `app/data/<lang>.json` (4.2 to 7.4 MB, 1.4
-to 2.2 MB gzipped). For French it also takes the rarer inflected forms Wiktionary lists (passé
+of each language (wordfreq), shipped with the meanings as `app/data/<lang>.json` (4.2 to 7.5 MB, 1.4
+to 2.3 MB gzipped). For French it also takes the rarer inflected forms Wiktionary lists (passé
 simple, imperfect subjunctive: *baisa*, *fussions*). It agrees with Python's lemmatizer on 98.9%
 (Marianela), 99.9% (Candide), 98.7% (Die Verwandlung) and 99.9% (Alice) of tokens; the rest are rare
 forms (archaic enclitics such as *hallábase*, German compounds such as *Zimmerherren*), which the
@@ -426,7 +426,7 @@ the meaning shown is chosen for each sentence (`readfirst/meanings.py`):
 - **The part of speech.** An entry has one short meaning per part of speech. A trigram hidden Markov
   model (`readfirst/tagger.py`), counted from Universal Dependencies treebanks, says which one the
   sentence needs. It is right for 95.3% of the words of the Spanish treebank's test sentences, 94.5% of
-  the French, 96.0% of the German and 93.7% of the English. All its scores are integers, so the browser
+  the French, 96.1% of the German and 93.7% of the English. All its scores are integers, so the browser
   makes the same choices. An English word right after *could*, *must* or *did not* is read as a verb if
   it can be one (*more than she could bear*).
 - **Phrases.** A fixed phrase (*sin embargo*, "nevertheless"), a verb with a reflexive pronoun (*se
@@ -452,13 +452,13 @@ synonym. Translators are free to choose other words, so no dictionary would reac
 
 | What is shown | Doña Perfecta (es) | Candide (fr) | Die Verwandlung (de) |
 |---|---:|---:|---:|
-| Before: the first meaning listed, cut at 18 letters | 35.0% / 45.4% | 42.9% / 52.7% | 26.5% / 38.7% |
-| The dictionary's first meaning | 37.2% / 48.0% | 43.2% / 53.1% | 36.3% / 49.3% |
-| ... of the part of speech in the sentence | 38.0% / 49.3% | 44.7% / 54.7% | 36.9% / 49.6% |
-| ... with how translators read ambiguous forms | 38.3% / 49.5% | 45.1% / 55.2% | 37.3% / 49.9% |
-| ... senses in the order translators used them | 43.1% / 53.0% | 50.3% / 59.3% | 40.2% / 52.3% |
-| ... with meanings the dictionary lacked | 44.5% / 53.9% | 51.8% / 60.1% | 40.3% / 52.5% |
-| ... with two meanings where both are common | 44.6% / 54.0% | 52.1% / 60.5% | 40.4% / 52.7% |
+| Before: the first meaning listed, cut at 18 letters | 35.0% / 45.4% | 42.9% / 52.7% | 27.2% / 38.9% |
+| The dictionary's first meaning | 37.2% / 48.0% | 43.2% / 53.1% | 36.5% / 49.4% |
+| ... of the part of speech in the sentence | 38.0% / 49.3% | 44.7% / 54.7% | 37.1% / 49.7% |
+| ... with how translators read ambiguous forms | 38.3% / 49.5% | 45.1% / 55.2% | 37.4% / 50.0% |
+| ... senses in the order translators used them | 43.1% / 53.0% | 50.3% / 59.3% | 40.4% / 52.3% |
+| ... with meanings the dictionary lacked | 44.5% / 53.9% | 51.8% / 60.1% | 40.5% / 52.6% |
+| ... with two meanings where both are common | 44.6% / 54.0% | 52.1% / 60.5% | 40.7% / 52.8% |
 
 **A blind comparison.** For each language, 100 of the words that the app teaches in its sample book were
 judged in their sentences, on pages that nobody had looked at while working on the meanings. The meaning
@@ -473,7 +473,7 @@ people.
 English is the weakest: a definition says less in the same room, and WordNet's first sense is often not
 the one a story needs. Its figures come from a second sample, of 100 other words: a first one (23 / 28 /
 49 before, 42 / 36 / 22 after) had shown what to mend. The last changes, made after the judging, touched 8
-of these English meanings and 1 French one; the table counts them as they were judged.
+of these English meanings, 1 French one and 1 German one; the table counts them as they were judged.
 
 ## Words, names and sentences
 
@@ -498,7 +498,7 @@ of these English meanings and 1 French one; the table counts them as they were j
 
 ## How the claims are checked
 
-`python -m pytest tests` runs 1,214 tests in about 10 seconds.
+`python -m pytest tests` runs 1,215 tests in about 10 seconds.
 
 - **The envelope** is never below the true best coverage, found by trying every set of words on 300
   random small books. It equals that coverage at every corner and is strictly concave. The block

@@ -708,7 +708,7 @@ def read_ding(path: Path) -> tuple[dict, dict]:
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("#") or " :: " not in line:
             continue
-        left, right = line.split(" :: ", 1)
+        left, right = re.sub(r"\s*[⇆®]", "", line).split(" :: ", 1)       # "to pin down ⇆ sb.": to pin sb. down
         de0, en0 = left.split(" | ")[0], right.split(" | ")[0]
         eng = [re.sub(r"\s*\b(sb|sth)\.([’']s)?(/(sb|sth)\.)?", "", e).strip() for e in tag.sub("", en0).split("; ")]
         eng = [e for e in eng if e]

@@ -135,10 +135,13 @@ def test_dictionary_parsers(tmp_path):
     assert compile_glosses(read_fr(fr))[0]["chien"] == "x dog"
     de = tmp_path / "de"
     de.write_text("Zimmer {n} /Zi./; Raum {m} | Zimmer {pl} :: room /rm/ | rooms\nZimmer {n} mit Frühstück :: bed and breakfast\n"
-                  "sich an jdn./etw. erinnern {vr} :: to remember sb./sth.\n", encoding="utf-8")
+                  "sich an jdn./etw. erinnern {vr} :: to remember sb./sth.\n"
+                  "etw. zuklappen {vt} | zuklappend :: to fold down ⇆ sth.; to close sth. | folding down\nAspirin {n} ® [pharm.] :: aspirin\n",
+                  encoding="utf-8")
     raw, articles = read_ding(de)
     d, _ = compile_glosses(raw, None, articles)
     assert d["Zimmer"] == "n room (das)" and d["erinnern"] == "z to remember"
+    assert d["zuklappen"] == "v to fold down, close" and d["Aspirin"] == "n aspirin (das)"          # "⇆": where the object can stand
     assert len(short(["a" * 50, "b" * 50])) <= 80
     wk = tmp_path / "fr.tsv"
     wk.write_text("avoir|eu|aura\t<i>noun</i><br><ol><li>asset, possession</li></ol><br><i>verb</i><br><ol><li>to have</li></ol>\n"
