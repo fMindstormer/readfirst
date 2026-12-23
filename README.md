@@ -42,13 +42,15 @@ install anything. It is built around reading, not flashcards:
    way"). A one-minute word check (35 of the book's words, from the 250 most common words of the
    language to the 16,000th) is there for anyone unsure.
 3. **Read.** The story comes in screen-sized pages of about 220 words. Each page introduces at most
-   8 words worth learning (5 or 12 in the settings), highlighted with their meaning under them,
-   chosen so that the book needs the fewest hints overall. A word being learned is underlined, and
-   shows by how likely you are to recall it (see "Remembering words" below): its meaning under it
-   again if you have probably forgotten it, a dashed underline to try to recall it (the meaning on
-   tap), or a plain underline. Every other unknown word has a dotted underline and its meaning on
-   tap (or under it, in the settings). Tap any word for its meaning, "I know this word", and a
-   Wiktionary link. Below the text, "New on this page" lists the page's words, each with "I knew
+   8 words worth learning (5 or 12 in the settings), highlighted with the meaning they have in that
+   sentence under them (see "Meanings" below), chosen so that the book needs the fewest hints
+   overall. A word being learned is underlined, and shows by how likely you are to recall it (see
+   "Remembering words" below): its meaning under it again if you have probably forgotten it, a dashed
+   underline to try to recall it (the meaning on tap), or a plain underline. If it means something
+   else there than on the page that taught it, that meaning is under it. Every other unknown word has
+   a dotted underline and its meaning on tap (or under it, in the settings). Tap any word for its
+   meaning and part of speech there, what it means as another part of speech, "I know this word", and
+   a Wiktionary link. Below the text, "New on this page" lists the page's words, each with "I knew
    it".
 4. **Review cards, if you turn them on**: words you have probably forgotten that the book will not
    show in the next 20 pages, in their sentence from the book, at most 20 at a time and those the
@@ -69,32 +71,32 @@ places (`app/test/check_pages.js` checks the pages, the per-page counts and the 
 introduced. On top of the shared analysis, the app reads chapter headings written as a bare Roman
 numeral ("-II-") with the title under them, treats the parts of a hyphenated name
 (*Thunder-ten-tronckh*) and capitalized German words no dictionary knows (*Gregor*, *Samsa*) as names,
-reads older French spellings (*fesait*, *étoit*) as modern ones, and finds meanings for Spanish words
-with attached pronouns (*ponerse*, *díjole*) or diminutive endings (*ojuelos*) and for German
-compounds (*Fensterblech*: window + sheet metal).
+and reads older French spellings (*fesait*, *étoit*) as modern ones.
 
-**The same engine, in JavaScript.** `app/engine.js` ports the text analysis, the course and the
-study pack, and adds the pages. `app/test/check_engine.js` runs it on the four samples against the Python
-implementation (`app/test/export_reference.py`):
+**The same engine, in JavaScript.** `app/engine.js` ports the text analysis, the course, the
+meanings and the study pack, and adds the pages. `app/test/check_engine.js` runs it on the four
+samples against the Python implementation (`app/test/export_reference.py`):
 
 - the same paragraphs, headings, sentences, tokens with their positions, names and story start;
 - given the same dictionary forms, exactly the same course (words to learn, parts, study lists in
   order, glosses), the same example sentences and the same general frequency ranking, from zero
-  and knowing 1,000 words.
+  and knowing 1,000 words;
+- given the same language data, the same part of speech and the same meaning for every word of the
+  four books.
 
 Two things differ. The browser chooses words with the rule (learn every word met six times, then
 patch sentences that need too many glosses), which costs 0% to 1.2% more words than the integer
-program. And it lemmatizes with a table: simplemma applied to the 150,000 most common written
-forms of each language (wordfreq), shipped as `app/data/<lang>.json` (0.9 to 4.8 MB, 0.3 to 1.4 MB
-gzipped). For French it also takes the rarer inflected forms Wiktionary lists (passé simple,
-imperfect subjunctive: *baisa*, *fussions*). It agrees with Python's lemmatizer on 98.9%
-(Marianela), 99.9% (Candide), 98.7% (Die Verwandlung) and 99.9% (Alice) of tokens; the rest are
-rare forms (archaic enclitics such as *hallábase*, German compounds such as *Zimmerherren*), which
-the browser counts as words of their own. That adds up to 3.4% to the words to learn.
+program. And it lemmatizes with a table: simplemma applied to the 150,000 most common written forms
+of each language (wordfreq), shipped with the meanings as `app/data/<lang>.json` (4.2 to 7.4 MB, 1.4
+to 2.2 MB gzipped). For French it also takes the rarer inflected forms Wiktionary lists (passé
+simple, imperfect subjunctive: *baisa*, *fussions*). It agrees with Python's lemmatizer on 98.9%
+(Marianela), 99.9% (Candide), 98.7% (Die Verwandlung) and 99.9% (Alice) of tokens; the rest are rare
+forms (archaic enclitics such as *hallábase*, German compounds such as *Zimmerherren*), which the
+browser counts as words of their own. That adds up to 3.4% to the words to learn.
 
-In the browser, the share of a French book's words to gloss or learn that have a meaning went from
-49–58% with FreeDict to 96–97% with Wiktionary (Candide, Le tour du monde, Monte-Cristo I); weighted
-by how often they occur, from 90–92% to 99–99.7%.
+In the browser, 98% of Marianela's distinct words have a meaning, 96% to 98% of the words of the three
+French books, 98% of Die Verwandlung's and 99% of Alice's, but 87% of Don Quijote's; counting every
+occurrence, 98% to 99.8%. The rest are mostly names, Roman numerals, foreign words and old spellings.
 
 ## The plan: sentences first
 
@@ -402,18 +404,76 @@ the app uses (with forgetting), against the exact plan without.
 `python -m readfirst.dictionary fetch [lang ...]` downloads the sources and compiles short glosses into
 `dicts/`. The compiled files are not part of this repository and keep their sources' licences.
 
-| Language | Source | Licence | Share of the 2,000 most used words glossed |
+| Language | Source | Licence | Share of the 2,000 most common words glossed |
 |---|---|---|---|
 | Spanish | Wiktionary, via doozan/spanish_data | CC BY 4.0 | 98% |
-| German | Ding, TU Chemnitz (Debian package `trans-de-en`), nouns with their article | GPL 2+ | 89% |
+| German | Wiktionary, via kaikki.org and Vuizur/Wiktionary-Dictionaries; Ding, TU Chemnitz (Debian package `trans-de-en`), for the gaps and the nouns' articles | CC BY-SA 3.0; GPL 2+ | 95% |
 | French | Wiktionary, via kaikki.org and Vuizur/Wiktionary-Dictionaries; FreeDict fra-eng for the gaps | CC BY-SA 3.0; GPL 2 | 98% (75% with FreeDict alone) |
-| English | WordNet 3.0, as English definitions | WordNet licence | 95% |
+| English | WordNet 3.0, as English definitions | WordNet licence | 99% |
 | Chinese | CC-CEDICT (MDBG), each meaning after its pinyin; classical senses by hand | CC BY-SA 4.0 | 95% (Classical Chinese: 100% of the 2,000 most common characters) |
 
-A few dozen function words per language that the sources lack or gloss badly are written by hand
-(`OVERRIDES`), and for Classical Chinese 143 words whose first dictionary sense is the modern one
-(道 "road", 天 "day", 贵 "expensive") or a rare reading (行 háng, 居 jī), checked against the
-Tao Te Ching (`CLASSICAL`). Every word in the reader also links to Wiktionary.
+The most common function words are written by hand, 120 to 250 entries per language (`OVERRIDES`), and for
+Classical Chinese 143 words whose first dictionary sense is the modern one (道 "road", 天 "day", 贵
+"expensive") or a rare reading (行 háng, 居 jī), checked against the Tao Te Ching (`CLASSICAL`). Every word
+in the reader also links to Wiktionary.
+
+### The meaning that fits the sentence
+
+*Ferme* is a farm in *il habitait une ferme*, "firm" in *une voix ferme* and "to close" in *il ferme la
+porte*. A learner still learns a word by its dictionary form, but in Spanish, French, German and English
+the meaning shown is chosen for each sentence (`readfirst/meanings.py`):
+
+- **The part of speech.** An entry has one short meaning per part of speech. A trigram hidden Markov
+  model (`readfirst/tagger.py`), counted from Universal Dependencies treebanks, says which one the
+  sentence needs. It is right for 95.3% of the words of the Spanish treebank's test sentences, 94.5% of
+  the French, 96.0% of the German and 93.7% of the English. All its scores are integers, so the browser
+  makes the same choices. An English word right after *could*, *must* or *did not* is read as a verb if
+  it can be one (*more than she could bear*).
+- **Phrases.** A fixed phrase (*sin embargo*, "nevertheless"), a verb with a reflexive pronoun (*se
+  levantó*, "to rise", but *levantó la mano*, "to raise") and a German verb whose prefix stands at the
+  end of the clause (*stand … auf*, "to get up") have meanings of their own.
+- **The sense novels use.** Dictionaries put senses in any order: *reponer* starts with "to replace",
+  but in a novel it means "to reply". `bench/translations.py` sets 47 public-domain novels against their
+  published English translations, passage by passage, and estimates how often each English word renders
+  each word (IBM model 1). The counts are in `readfirst/evidence/`. They order the senses, add some that
+  the dictionaries lack, and where translators often use two unrelated ones, both are shown (*livre*:
+  "book / pound").
+- **Words the dictionaries lack** are explained by what they are made of: Spanish words with attached
+  pronouns (*díjole*) or endings (*puertecilla*: "door (little)"), German compounds (*Fensterblech*:
+  "window + sheet") and verbs (*hinaufkriechen*: "to crawl up"), old spellings (*wußte*, *avoit*), and rarer
+  inflected forms.
+- **English is explained in English**: by a commoner synonym if that is what the synonym mostly means
+  (*physician*: "doctor"), else by WordNet's definition, cut to about 35 letters under the word.
+
+**How often it is right.** `python -m bench.translations --test` counts how often the meaning under a
+word is in the published translation of its passage, for the words outside the language's 1,000 most
+common, on novels left out of the evidence. The second figure in each column also accepts a WordNet
+synonym. Translators are free to choose other words, so no dictionary would reach 100%.
+
+| What is shown | Doña Perfecta (es) | Candide (fr) | Die Verwandlung (de) |
+|---|---:|---:|---:|
+| Before: the first meaning listed, cut at 18 letters | 35.0% / 45.4% | 42.9% / 52.7% | 26.5% / 38.7% |
+| The dictionary's first meaning | 37.2% / 48.0% | 43.2% / 53.1% | 36.3% / 49.3% |
+| ... of the part of speech in the sentence | 38.0% / 49.3% | 44.7% / 54.7% | 36.9% / 49.6% |
+| ... with how translators read ambiguous forms | 38.3% / 49.5% | 45.1% / 55.2% | 37.3% / 49.9% |
+| ... senses in the order translators used them | 43.1% / 53.0% | 50.3% / 59.3% | 40.2% / 52.3% |
+| ... with meanings the dictionary lacked | 44.5% / 53.9% | 51.8% / 60.1% | 40.3% / 52.5% |
+| ... with two meanings where both are common | 44.6% / 54.0% | 52.1% / 60.5% | 40.4% / 52.7% |
+
+**A blind comparison.** For each language, 100 of the words that the app teaches in its sample book were
+judged in their sentences, on pages that nobody had looked at while working on the meanings. The meaning
+shown before and the one shown now stood in random order, unmarked. The judges were an AI model, not
+people.
+
+| Right / close / wrong, of 100 | Marianela (es) | Candide (fr) | Die Verwandlung (de) | Alice (en) |
+|---|---:|---:|---:|---:|
+| Before | 65 / 21 / 14 | 76 / 11 / 13 | 59 / 21 / 20 | 22 / 36 / 42 |
+| Now | 78 / 15 / 7 | 86 / 8 / 6 | 81 / 9 / 10 | 55 / 20 / 25 |
+
+English is the weakest: a definition says less in the same room, and WordNet's first sense is often not
+the one a story needs. Its figures come from a second sample, of 100 other words: a first one (23 / 28 /
+49 before, 42 / 36 / 22 after) had shown what to mend. The last changes, made after the judging, touched 8
+of these English meanings and 1 French one; the table counts them as they were judged.
 
 ## Words, names and sentences
 
@@ -438,7 +498,7 @@ Tao Te Ching (`CLASSICAL`). Every word in the reader also links to Wiktionary.
 
 ## How the claims are checked
 
-`python -m pytest tests` runs 1,176 tests in about 10 seconds.
+`python -m pytest tests` runs 1,214 tests in about 10 seconds.
 
 - **The envelope** is never below the true best coverage, found by trying every set of words on 300
   random small books. It equals that coverage at every corner and is strictly concave. The block
@@ -454,8 +514,11 @@ Tao Te Ching (`CLASSICAL`). Every word in the reader also links to Wiktionary.
   (40 more).
 - **The pack:** the Anki deck has one card per word, in study order, and the reader's marks stay
   inside their sentences.
-- **Text:** sentence splitting, French elision, names, German nouns, Spanish clitics, and the three
+- **Text:** sentence splitting, French elision, names, German nouns, Spanish clitics, and the
   dictionary parsers.
+- **Meanings**, on small dictionaries and treebanks written for the tests and on sentences with the
+  real ones: the part of speech in a sentence, phrases, reflexive and separated verbs, words made of
+  others, the order of senses, and what may not be shown (grammar notes, half phrases).
 
 On the real books, `python -m bench.check_ilp BOOK PERCENT` checks a claimed minimum with CP-SAT.
 With one word fewer than the claim, no choice of words reaches the target. Confirmed:
@@ -520,6 +583,8 @@ What the pack contains:
 To rebuild everything:
 
 ```
+python -m bench.translations    # readfirst/evidence/, ~10 min (400 MB of downloads, 9 GB of memory)
+python -m bench.translations --test     # how often the meanings are right, ~15 min
 python -m bench.run             # the plan, ~4 min
 python -m bench.course_bench    # the course, ~30 s
 node bench/export_pages.js && python -m bench.pages_bench   # introductions on pages, ~45 min (needs app/data)
@@ -537,12 +602,15 @@ readfirst/order.py        the plan: curves, orders, densest blocks, the envelope
 readfirst/course.py       the course: sessions, rent-or-buy, study order
 readfirst/pack.py         the study pack: reader data, Anki deck, word list
 readfirst/dictionary.py   fetching and compiling the meanings
+readfirst/meanings.py     the meaning a word has in its sentence
+readfirst/tagger.py       the part-of-speech tagger
+readfirst/evidence/       how translators of 47 novels rendered each word
 readfirst/general.py      a general frequency list mapped onto a book's lemmas
 readfirst/plan.py         the sentence plan's example sentences
 readfirst/__main__.py     the command line
 app/engine.js             the course engine in JavaScript (browser and Node)
 app/src/index.html        the app: import, level check, reader, memory, review cards, progress
-app/build_data.py         word forms, frequencies and meanings for the browser
+app/build_data.py         word forms, frequencies, meanings and the tagger for the browser
 app/build_app.py          assembles app/dist/ and app/site/
 app/fit_memory.js         fits the memory of words to readers' progress backups
 app/test/                 the Python reference export and the JavaScript checks
@@ -560,3 +628,9 @@ Gutenberg. The dictionaries that `fetch` compiles, and the app data built from t
 sources' licences (see Meanings) and are not part of this repository. The one exception is the
 Marianela study pack, `web/marianela-reader.html`, whose glosses come from Wiktionary via
 doozan/spanish_data (CC BY 4.0).
+
+The taggers that `fetch` trains, which are part of the app data too, come from the Universal
+Dependencies treebanks Spanish AnCora (CC BY 4.0), French GSD, German GSD and English EWT (CC BY-SA
+4.0). `readfirst/evidence/` holds counts made from novels and translations that are in the public
+domain (Project Gutenberg); `en.tsv` also draws on the Multilingual Central Repository 3.0 (CC BY 3.0)
+and WOLF (CeCILL-C).
