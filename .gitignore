@@ -9,4 +9,5 @@ app/dist/
 app/site/
 app/test/ref-*.json
 bench/pages/
+bench/translations/
 .claude/

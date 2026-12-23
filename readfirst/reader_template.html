@@ -151,7 +151,7 @@ function render() {
     : "No new words: you can read these pages now.";
   document.getElementById("words").innerHTML = s.learn.map(([id, ex, left]) => {
     const [lemma, form, g] = D.words[id];
-    const showForm = form && form.toLowerCase() !== lemma.toLowerCase() ? `<small>as “${esc(form)}”</small>` : "";
+    const showForm = form && !lemma.toLowerCase().split(/[ '’]/).includes(form.toLowerCase()) ? `<small>as “${esc(form)}”</small>` : "";
     const note = left ? `<span class="left">${left} more word${left > 1 ? "s" : ""} in this sentence come later in the list</span>` : "";
     return `<li><div class="w">${esc(lemma)}${showForm}</div><div class="m">${g ? esc(g) : `<a href="${D.wiktionary.replace("WORD", encodeURIComponent(lemma))}" target="_blank" rel="noopener">look it up</a>`}</div><div class="ex">${ex}${note}</div></li>`;
   }).join("");

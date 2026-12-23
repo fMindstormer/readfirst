@@ -10,16 +10,10 @@ from collections import Counter
 from pathlib import Path
 
 from .course import Course, rent_or_buy, story_units, words_of
-from .dictionary import SOURCES, gloss, wiktionary
+from .dictionary import SOURCES, wiktionary
+from .meanings import ROOM, Meanings, meanings, short_gloss
 
 TEMPLATE = Path(__file__).with_name("reader_template.html")
-
-
-def short_gloss(g: str, limit: int = 24) -> str:
-    """The first sense, short enough to sit under a word."""
-    first = re.split(r";\s|,\s", g)[0].strip() if g else ""
-    first = re.sub(r"\s*\((der|die|das)\)$", "", first)
-    return first if len(first) <= limit else first[: limit - 1].rstrip() + "…"
 
 
 def mark(text: str, spans, word_ids) -> str:
@@ -32,24 +26,27 @@ def mark(text: str, spans, word_ids) -> str:
     return "".join(out)
 
 
-def pack_data(title: str, doc, course: Course, tradeoff=None) -> dict:
+def pack_data(title: str, doc, course: Course, tradeoff=None, M: Meanings | None = None) -> dict:
+    """What the reader page shows. "words" has a line for each meaning a word has in the book, [headword, most
+    common form, meaning, short meaning]; the pages and study lists point to its lines."""
     lang = doc.lang
-    forms: dict[str, Counter] = {}
+    M = M or meanings(lang)
+    forms: dict[tuple, Counter] = {}
     for p in doc.paragraphs[doc.start:]:
         for ds in p.sentences:
-            for t in ds.tokens:
+            for k, t in enumerate(ds.tokens):
                 if t.key is not None:
-                    forms.setdefault(t.key, Counter())[t.text] += 1
-    ids: dict[str, int] = {}
+                    forms.setdefault((t.key, *M.use(ds, k, t.key)[:2]), Counter())[t.text] += 1
+    ids: dict[tuple, int] = {}
     words = []
 
-    def wid(w):
-        if w not in ids:
-            f = forms.get(w, Counter()).most_common(3)
-            g = gloss(lang, w, [x for x, _ in f])
-            ids[w] = len(words)
-            words.append([w, f[0][0] if f else w, g, short_gloss(g)])
-        return ids[w]
+    def wid(ds, k, w):
+        head, c, g = M.use(ds, k, w)
+        if (w, head, c) not in ids:
+            f = forms.get((w, head, c), Counter()).most_common(1)
+            ids[w, head, c] = len(words)
+            words.append([head, f[0][0] if f else w, g, short_gloss(g, ROOM.get(lang, 20))])
+        return ids[w, head, c]
 
     known = set(course.known)
     learned_before = set(known)
@@ -61,14 +58,14 @@ def pack_data(title: str, doc, course: Course, tradeoff=None) -> dict:
             ps = []
             for ds in doc.paragraphs[i].sentences:
                 spans = []
-                for t in ds.tokens:
+                for k, t in enumerate(ds.tokens):
                     if t.key is None:
                         continue
                     ws = (t.key,) + t.extra
                     if any(w in new for w in ws):
-                        spans.append([t.start, t.end, 1, wid(next(w for w in ws if w in new))])
+                        spans.append([t.start, t.end, 1, wid(ds, k, next(w for w in ws if w in new))])
                     elif any(w not in course.learned and w not in known for w in ws):
-                        spans.append([t.start, t.end, 2, wid(next(w for w in ws if w not in course.learned and w not in known))])
+                        spans.append([t.start, t.end, 2, wid(ds, k, next(w for w in ws if w not in course.learned and w not in known))])
                 ps.append([ds.text, spans])
                 sent_list.append((ds, set(w for w in words_of(ds) if w not in known)))
             paras.append(ps)
@@ -86,8 +83,9 @@ def pack_data(title: str, doc, course: Course, tradeoff=None) -> dict:
                 cands = [(d, u) for d, u in sent_list if w in u]
                 ds, u = min(cands, key=lambda c: (len(c[1] - have - gl), len(c[0].text)))
                 left = len(u - have - gl)
-            spans = [(t.start, t.end, w) for t in ds.tokens if t.key is not None and w in (t.key,) + t.extra]
-            learn.append([wid(w), mark(ds.text, spans, {w}), left])
+            at = [k for k, t in enumerate(ds.tokens) if t.key is not None and w in (t.key,) + t.extra]
+            spans = [(ds.tokens[k].start, ds.tokens[k].end, w) for k in at]
+            learn.append([wid(ds, at[0], w), mark(ds.text, spans, {w}), left])      # with its meaning there
         learned_before |= new
         sessions.append({"title": s.title, "learn": learn, "paras": paras, "tokens": s.tokens,
                          "glosses": sum(s.glossed.values())})

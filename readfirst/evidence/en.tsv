@@ -1,0 +1,2071 @@
+# made by bench/translations.py from the Spanish and French ones, MCR 3.0 (CC BY 3.0) and WOLF (CeCILL-C)
+o	abrasion	n	2 1 3
+o	abrupt	a	1 2 4 3
+o	absence	n	1 2 4 3
+o	absent	a	1 3 2
+o	absorption	n	1 2 4 3
+o	abuse	n	1 3 2
+o	abuse	v	1 2 4 3
+o	accidentally	r	1 3 2
+o	accommodate	v	2 1 3 4
+o	accompaniment	n	1 3 2 4
+o	accomplished	a	2 1 3
+o	accord	v	2 1
+o	account	n	2 3 1 4
+o	act	n	2 1 3 4
+o	act	v	1 2 4 7
+o	actual	a	1 5 2 3
+o	address	v	1 3 4 5
+o	adjust	v	1 3 2 4
+o	administer	v	1 2 4 3
+o	admirer	n	3 2 1
+o	admission	n	1 2 4 3
+o	admonish	v	1 3 2
+o	adopt	v	1 2 5 3
+o	adoration	n	1 3 2
+o	advance	a	2 1
+o	advance	n	1 4 5 2
+o	advance	v	1 2 5 3
+o	advancement	n	1 3 2
+o	advantage	n	1 3 2
+o	affair	n	1 3 2
+o	affect	v	1 2 4 3
+o	affirm	v	2 3 1
+o	age	n	1 5 2 3
+o	aggravate	v	2 1
+o	aggravation	n	2 1 3
+o	aggression	n	1 3 4 5
+o	agitate	v	4 5 1 6
+o	agitated	a	2 1
+o	agree	v	2 1 6 5
+o	agreeable	a	1 3 2
+o	aim	n	1 3 2 4
+o	aim	v	2 3 1 6
+o	alarm	v	2 1
+o	alive	a	1 5 2 3
+o	alliance	n	1 3 2 4
+o	allied	a	2 3 1 4
+o	almond	n	2 1
+o	alternate	a	2 1 3 4
+o	alternate	v	1 2 4 3
+o	amiable	a	2 1
+o	ammunition	n	3 1 2
+o	amnesty	n	2 1 3
+o	ample	a	2 1 3
+o	amusing	a	2 1
+o	anathema	n	2 1
+o	ancestral	a	2 1
+o	angel	n	1 2 4 3
+o	animation	n	2 3 5 1
+o	annihilation	n	2 1
+o	annoyance	n	2 4 3 1
+o	anomaly	n	1 3 2
+o	answer	v	1 3 2 4
+o	antecedent	n	2 1 3 4
+o	anterior	a	2 1
+o	antique	n	2 1
+o	apology	n	1 3 2
+o	apostle	n	3 2 1
+o	apparition	n	2 1 4 3
+o	appeal	n	1 3 2 4
+o	appeal	v	4 5 1 2
+o	appear	v	4 2 1 3
+o	appease	v	1 3 2
+o	appendage	n	3 1 2
+o	apply	v	2 4 3 1
+o	appreciate	v	1 3 2 5
+o	appreciation	n	1 3 2 4
+o	approach	n	1 2 6 5
+o	approaching	n	3 1 2
+o	apricot	n	3 2 1
+o	apropos	r	2 1
+o	ar	n	2 1 3
+o	arbor	n	3 1 2
+o	arch	n	2 3 1 4
+o	arduous	a	1 3 2
+o	area	n	6 1 5 2
+o	arena	n	4 2 1 3
+o	argue	v	2 1 3
+o	argument	n	1 6 2 5
+o	arm	n	1 3 2 5
+o	armory	n	1 2 4 3
+o	armour	n	2 1 3
+o	armoury	n	1 2 4 3
+o	arms	n	2 1
+o	aroma	n	2 1
+o	arouse	v	1 5 6 7
+o	arrange	v	2 1 4 5
+o	arrangement	n	2 4 6 1
+o	arrest	v	1 2 4 3
+o	articulate	v	2 3 1 5
+o	ascent	n	2 3 1
+o	ascertain	v	2 4 1 3
+o	aside	r	1 3 2 4
+o	aspect	n	2 1 3 4
+o	aspiration	n	1 3 2 4
+o	ass	n	2 1 3 4
+o	assemble	v	2 1 3
+o	assembly	n	1 4 6 5
+o	assign	v	2 1 3 4
+o	assume	v	3 1 4 5
+o	assurance	n	2 3 1 4
+o	astuteness	n	2 1
+o	atmosphere	n	1 2 4 3
+o	atrocious	a	1 3 2
+o	attach	v	1 3 4 2
+o	attack	n	1 4 2 3
+o	attain	v	1 2 4 3
+o	attend	v	1 2 4 3
+o	attic	n	1 4 2 3
+o	attraction	n	1 4 3 2
+o	attractiveness	n	2 1
+o	attribute	n	2 1
+o	audacious	a	1 3 2
+o	audience	n	1 4 2 3
+o	aurora	n	1 3 2
+o	authorization	n	1 3 2 4
+o	awful	a	1 2 4 5
+o	baby	n	1 2 4 5
+o	back	v	10 9 1 2
+o	bad	a	1 3 4 2
+o	badness	n	1 3 2
+o	baffle	v	2 1 3
+o	bag	n	1 2 4 3
+o	bail	n	2 1
+o	bald	a	2 1 3
+o	ballad	n	2 1
+o	ban	n	5 1 2 3
+o	band	n	2 6 5 7
+o	banish	v	1 3 2 4
+o	bank	n	1 2 6 7
+o	banner	n	3 2 1
+o	bannister	n	2 1
+o	bar	n	8 11 3 1
+o	bar	v	1 2 4 3
+o	barber	n	2 1
+o	bare	v	1 3 2
+o	baron	n	3 1 2
+o	barrel	n	1 3 2 5
+o	barricade	v	2 3 1
+o	bastard	n	1 3 2
+o	beacon	n	1 3 2
+o	beak	n	1 2 4 3
+o	beam	v	5 1 6 2
+o	bear	v	3 1 4 2
+o	bearing	n	1 3 2 4
+o	beat	v	4 3 2 5
+o	beehive	n	1 2 4 3
+o	behavior	n	1 3 2 4
+o	behaviour	n	2 1 4 3
+o	behind	r	1 2 4 3
+o	belly	n	1 2 4 5
+o	below	r	2 4 3 1
+o	belt	n	2 3 4 1
+o	bench	n	1 3 2 5
+o	bend	v	1 2 4 3
+o	benefit	n	2 1 3
+o	benjamin	n	2 1
+o	better	r	2 1
+o	bid	v	2 1 3 4
+o	bill	n	3 1 4 2
+o	billy	n	2 1
+o	bind	v	2 3 1 4
+o	bird	n	1 2 4 3
+o	bit	n	1 2 4 7
+o	bite	v	1 3 4 2
+o	black	n	1 2 5 6
+o	blade	n	2 3 6 1
+o	blame	n	2 1
+o	blame	v	2 1 3
+o	blank	n	1 2 4 3
+o	bleat	v	2 1
+o	blessing	n	2 1 3 4
+o	blind	n	1 2 4 3
+o	blind	v	2 1 3
+o	blink	v	1 3 2
+o	block	n	1 3 4 2
+o	block	v	1 2 7 5
+o	blood	n	1 2 4 3
+o	blow	n	1 2 5 4
+o	blue	a	1 2 4 3
+o	board	n	2 3 1 5
+o	body	n	1 3 2 4
+o	boldness	n	2 1 3
+o	bolt	n	1 3 2 4
+o	bond	n	2 1 3 4
+o	boot	n	1 2 5 4
+o	border	n	3 4 1 5
+o	border	v	2 3 1 5
+o	bosom	n	2 1 6 3
+o	botany	n	2 1
+o	bother	n	2 1
+o	bother	v	2 1 3 4
+o	bound	n	4 1 2 3
+o	bound	v	1 4 2 3
+o	bow	v	1 3 4 5
+o	boxer	n	1 3 2 4
+o	brain	n	1 3 2 4
+o	bray	v	3 1 2
+o	break	n	3 1 2 4
+o	break	v	1 5 6 2
+o	breeding	n	1 4 2 3
+o	bride	n	1 3 2
+o	brilliant	a	2 1 4 6
+o	bring	v	1 9 2 3
+o	broaden	v	1 2 4 3
+o	brother	n	1 2 5 4
+o	browse	v	2 4 1 3
+o	brush	n	2 1 3 4
+o	brushwood	n	2 1
+o	brutal	a	1 3 2 4
+o	builder	n	1 3 2
+o	bulb	n	2 1 3 4
+o	bulk	n	1 3 2
+o	bullet	n	1 3 2
+o	bump	n	2 1 3
+o	burden	n	1 2 4 3
+o	burning	n	1 2 4 3
+o	burst	v	4 1 6 3
+o	business	n	4 1 6 2
+o	butcher	n	2 1 3 4
+o	buy	v	1 2 4 3
+o	cabal	n	2 1
+o	cabbage	n	1 3 2
+o	cabinet	n	2 1 3 4
+o	cable	n	4 1 2 3
+o	cage	n	1 2 4 5
+o	call	n	1 2 4 3
+o	calm	v	1 2 4 3
+o	calmness	n	1 3 2
+o	canary	n	1 3 4 2
+o	canvas	n	1 2 4 3
+o	cap	n	1 2 6 9
+o	capable	a	1 4 3 5
+o	capital	n	1 3 4 2
+o	capsule	n	1 2 4 3
+o	captive	n	2 1 3
+o	capture	n	1 2 4 3
+o	capture	v	1 3 2 5
+o	car	n	2 1 3 4
+o	care	n	1 2 4 5
+o	care	v	1 2 5 3
+o	career	n	2 1
+o	carriage	n	1 2 5 3
+o	carrot	n	1 3 4 2
+o	carry	v	2 1 5 6
+o	cartilaginous	a	2 1
+o	carver	n	2 1 3 4
+o	carving	n	1 3 2
+o	cascade	n	1 3 2
+o	cask	n	2 1
+o	cast	v	1 4 2 3
+o	castle	n	1 2 4 3
+o	cat	n	1 3 2 8
+o	catalan	n	2 1
+o	catch	n	1 2 4 3
+o	catch	v	1 2 7 11
+o	cause	v	2 1
+o	caution	n	1 4 3 2
+o	cavity	n	4 2 1 3
+o	cell	n	1 7 2 3
+o	censor	n	2 1
+o	centre	n	2 1 3 4
+o	ceremonious	a	2 1
+o	chair	n	1 2 4 5
+o	chalk	n	1 2 4 3
+o	challenge	v	2 1 4 3
+o	chance	n	2 1 3 4
+o	chancellor	n	2 3 1
+o	channel	n	1 6 2 4
+o	character	n	1 3 2 6
+o	charcoal	n	1 2 4 3
+o	charge	n	1 2 4 6
+o	charge	v	1 6 5 7
+o	chase	n	1 3 2
+o	chatter	v	3 4 1 2
+o	cheap	a	1 3 2 4
+o	cheat	v	2 1 3 4
+o	check	n	1 6 2 10
+o	check	v	5 1 10 3
+o	cheek	n	1 2 4 3
+o	cheer	v	3 4 1 2
+o	chemist	n	2 1
+o	chemistry	n	1 3 2
+o	chess	n	2 1
+o	chest	n	2 1 3 4
+o	chestnut	n	2 1 3 6
+o	chicken	n	1 2 4 3
+o	chill	n	1 3 2 4
+o	china	n	2 1 4 3
+o	choke	v	1 5 3 2
+o	chronic	a	1 3 2
+o	church	n	2 1 3 4
+o	cipher	n	5 4 2 1
+o	circulate	v	1 4 5 3
+o	circulatory	a	2 1
+o	circumference	n	1 3 2
+o	circumstance	n	1 2 4 3
+o	civil	a	1 3 2 4
+o	civilise	v	2 1
+o	civilize	v	2 1
+o	clap	v	1 3 2 4
+o	classify	v	1 3 2
+o	claw	n	1 3 4 2
+o	cleanliness	n	2 1
+o	clear	a	1 2 4 7
+o	clerical	a	2 1 3
+o	clever	a	2 1 3
+o	cleverness	n	2 1 3
+o	click	v	1 2 4 3
+o	climb	n	2 1 3
+o	climb	v	3 6 2 1
+o	close	a	7 6 8 1
+o	closed	a	1 3 2 4
+o	closely	r	1 3 2
+o	closet	n	1 3 4 2
+o	closing	n	1 3 4 2
+o	cloud	n	1 2 6 3
+o	clove	n	1 2 4 3
+o	clown	n	2 1
+o	clumsiness	n	1 3 2
+o	coach	n	3 2 4 1
+o	coarse	a	2 1 3
+o	cock	n	2 4 3 5
+o	coffee	n	1 3 2 4
+o	coffer	n	2 1
+o	coil	n	3 1 4 6
+o	cold	n	2 1 3
+o	collect	v	1 3 2 4
+o	collection	n	1 3 2 4
+o	college	n	3 1 2
+o	collide	v	1 3 2
+o	colonise	v	2 1
+o	color	n	1 3 2 4
+o	color	v	1 2 6 3
+o	coloring	n	2 1 3
+o	colour	n	1 2 5 3
+o	colouring	n	2 1 3
+o	comb	n	1 3 4 2
+o	combination	n	1 4 3 6
+o	combine	v	4 1 2 3
+o	come	v	1 3 2 4
+o	comfort	n	1 4 3 5
+o	command	n	2 1 4 3
+o	commission	n	1 3 7 6
+o	commit	v	1 6 2 4
+o	commonplace	a	2 1 3
+o	communicate	v	1 2 4 3
+o	communion	n	2 1 3
+o	compact	a	1 3 2
+o	comparison	n	2 1 3
+o	compensate	v	1 2 4 3
+o	competition	n	1 3 2 4
+o	complaint	n	2 3 1 4
+o	complement	n	1 2 4 3
+o	complete	a	1 2 5 3
+o	complete	v	1 2 5 3
+o	comprehend	v	1 3 2
+o	compression	n	1 3 4 2
+o	compromise	v	2 3 1
+o	comrade	n	1 3 2
+o	concede	v	2 3 1 4
+o	conceive	v	1 3 2
+o	concentrate	v	1 3 2 4
+o	concern	v	2 1
+o	conclude	v	1 2 4 3
+o	conclusion	n	1 3 2 4
+o	condemn	v	2 5 1 3
+o	condense	v	1 2 4 5
+o	condescend	v	2 1 3 4
+o	condition	v	1 3 2 4
+o	conduct	v	2 1 4 5
+o	conductor	n	2 3 1 4
+o	confection	n	2 1
+o	conference	n	1 3 2
+o	confident	a	1 3 2
+o	confine	v	1 3 2 5
+o	conflict	n	1 3 2 4
+o	confound	v	2 1
+o	confuse	v	1 2 4 5
+o	confused	a	5 2 1 4
+o	connect	v	3 1 2 5
+o	connection	n	1 2 7 8
+o	connivance	n	2 1
+o	conquer	v	1 3 2
+o	consecutive	a	1 3 2
+o	conservative	a	1 2 4 3
+o	consistency	n	1 2 4 3
+o	constable	n	1 3 2
+o	constant	a	1 3 2
+o	constantly	r	2 1
+o	constellation	n	2 1
+o	constitution	n	1 2 4 5
+o	consume	v	1 5 2 3
+o	contact	n	1 2 4 3
+o	contagion	n	2 3 1
+o	contend	v	6 1 2 3
+o	content	v	2 1
+o	continuously	r	2 1
+o	contract	v	1 4 2 5
+o	contraction	n	3 4 1 2
+o	contractor	n	1 3 2 4
+o	contradict	v	1 2 4 3
+o	contribution	n	1 2 4 3
+o	control	v	2 1 8 6
+o	conventionality	n	1 3 2
+o	convey	v	5 6 4 7
+o	conveyance	n	1 3 2 5
+o	cook	v	2 1 3 5
+o	cool	a	1 2 5 4
+o	coolness	n	1 3 2 4
+o	cooper	n	4 1 2 3
+o	copious	a	2 1
+o	copper	n	1 2 4 3
+o	copy	v	1 2 4 3
+o	cordial	a	1 3 2
+o	core	n	1 2 4 3
+o	cork	n	1 4 2 3
+o	corn	n	2 1 3 5
+o	corner	n	1 7 2 3
+o	cornice	n	3 2 1
+o	correct	a	2 1 3 4
+o	corrupt	a	3 1 2 4
+o	corrupt	v	1 3 4 2
+o	counsellor	n	2 1 3
+o	count	n	2 3 1
+o	count	v	1 2 4 3
+o	countenance	n	3 1 2
+o	country	n	1 4 2 3
+o	course	n	1 5 3 2
+o	court	v	2 1 3
+o	cover	n	5 6 7 1
+o	covering	n	1 2 4 3
+o	crab	n	1 2 6 5
+o	crack	n	1 3 2 4
+o	crack	v	1 2 4 3
+o	cracker	n	1 4 3 2
+o	crane	n	3 1 4 2
+o	crawl	v	1 4 3 2
+o	crease	v	1 2 4 3
+o	crest	n	1 2 4 5
+o	crevice	n	2 1
+o	crew	n	1 2 4 3
+o	criminal	a	2 1 3
+o	crimson	a	2 1 3
+o	crop	n	1 2 4 3
+o	cross	v	7 5 1 2
+o	crossing	n	6 1 4 2
+o	crow	n	1 2 4 3
+o	crown	n	1 4 2 3
+o	crucify	v	1 2 4 3
+o	crumple	v	1 3 4 2
+o	crusade	n	2 1
+o	crush	v	4 5 6 2
+o	cry	n	1 2 4 5
+o	cry	v	1 3 2 4
+o	cryptograph	n	2 1 3
+o	crystallise	v	2 1 3
+o	crystallize	v	1 3 2 4
+o	cult	n	1 2 5 3
+o	cultivate	v	1 2 4 3
+o	cultivation	n	2 1 3 4
+o	cunning	a	2 1 3
+o	cupola	n	2 1
+o	cure	v	1 2 4 3
+o	curse	n	1 3 2 4
+o	curve	n	1 2 4 3
+o	custom	n	1 2 4 3
+o	cut	n	5 3 2 4
+o	cut	v	1 12 2 6
+o	dainty	a	1 2 4 3
+o	damage	n	1 3 2 4
+o	dame	n	2 1
+o	daring	n	2 1
+o	dark	a	1 4 2 3
+o	dash	v	2 1 3 4
+o	date	n	1 2 4 5
+o	date	v	2 3 5 1
+o	daze	v	2 1
+o	deadly	a	1 2 4 5
+o	deal	v	1 3 2 4
+o	debate	v	3 1 2 4
+o	debt	n	2 1 3
+o	decay	n	1 3 2 5
+o	deceit	n	2 3 1
+o	decency	n	2 1
+o	decisive	a	1 2 4 3
+o	deck	n	1 2 4 3
+o	deck	v	2 1 3
+o	decline	n	3 2 1 4
+o	decline	v	5 2 3 1
+o	decomposition	n	1 2 4 3
+o	decoration	n	1 3 2
+o	deduction	n	1 3 2 4
+o	deep	n	2 1 3
+o	defect	n	2 1 3 4
+o	defence	n	3 1 4 2
+o	defense	n	1 2 4 3
+o	definitive	a	1 3 2
+o	deform	v	1 2 4 3
+o	degrade	v	1 3 2
+o	delay	v	1 3 2 4
+o	deliberation	n	2 1 3 4
+o	delicacy	n	1 5 4 2
+o	delight	v	2 3 1
+o	deliver	v	2 4 6 1
+o	deliverer	n	2 3 1 4
+o	demand	n	1 3 2 4
+o	demolish	v	3 1 2
+o	demonstrate	v	2 1 3 4
+o	demoralise	v	2 1
+o	demoralize	v	2 1 3
+o	denial	n	1 4 2 3
+o	departure	n	1 3 2
+o	depict	v	1 3 2
+o	deposit	v	2 3 1
+o	derivative	n	1 2 4 3
+o	descend	v	1 2 4 3
+o	descent	n	1 3 2 5
+o	describe	v	1 2 4 3
+o	desert	v	2 1 3
+o	design	n	5 2 3 4
+o	design	v	1 3 2 4
+o	desire	v	1 3 2
+o	desolation	n	1 2 4 3
+o	detail	n	1 3 2 4
+o	determination	n	3 2 1 5
+o	determined	a	1 2 4 3
+o	deuce	n	3 1 4 2
+o	deviate	v	3 1 2
+o	deviation	n	2 1 4 5
+o	device	n	1 3 2 4
+o	devilfish	n	2 1 3
+o	devotion	n	1 2 4 3
+o	devour	v	1 3 2 4
+o	dial	n	1 3 2 4
+o	diamond	n	1 2 5 4
+o	die	n	3 1 2
+o	diet	n	1 2 4 3
+o	diffuse	a	1 3 2
+o	dig	v	1 2 6 4
+o	digest	v	1 3 2 4
+o	digression	n	3 1 2
+o	dilation	n	2 1
+o	diligence	n	1 3 2
+o	diminution	n	1 3 2
+o	direct	v	1 3 2 4
+o	direction	n	2 3 1 4
+o	dirt	n	2 1 4 3
+o	disagreeable	a	1 3 2
+o	discharge	v	2 5 4 1
+o	discolor	v	1 3 2
+o	disconcert	v	2 1
+o	discount	n	1 3 2 4
+o	discouragement	n	2 1 3
+o	discourse	n	1 3 2
+o	disdainfully	r	2 1
+o	dishonor	v	1 3 2
+o	dishonour	v	1 3 2
+o	dismantle	v	2 3 1
+o	dismiss	v	2 4 5 1
+o	dismissal	n	1 4 3 2
+o	disorder	n	2 1 3
+o	displace	v	1 4 2 3
+o	display	n	2 1 5 4
+o	disposal	n	1 3 4 2
+o	disposition	n	1 2 4 3
+o	dispute	n	2 1
+o	dissipate	v	1 3 2 4
+o	distance	n	1 2 5 3
+o	distant	a	2 4 5 1
+o	distorted	a	2 1
+o	distress	n	2 1 3 4
+o	distribute	v	1 3 4 5
+o	disturb	v	1 2 5 3
+o	divan	n	1 3 2 4
+o	diversion	n	1 3 2
+o	divert	v	2 3 1 4
+o	dock	n	1 3 2 4
+o	domestic	a	2 1 3 4
+o	domicile	n	2 1
+o	dominate	v	2 3 1 5
+o	dominion	n	1 3 2
+o	don	n	1 4 2 3
+o	dose	n	1 2 4 3
+o	dot	v	1 3 4 2
+o	double	a	2 1 3 4
+o	double	n	1 3 2 4
+o	double	r	1 3 2
+o	dove	n	1 4 2 3
+o	drag	v	1 5 6 2
+o	dragon	n	1 4 3 2
+o	draught	n	1 2 4 5
+o	draw	v	1 5 3 2
+o	dream	v	2 1
+o	dress	n	2 1 3
+o	dress	v	2 1 4 3
+o	dressing	n	1 4 3 5
+o	drive	v	5 10 1 6
+o	drop	n	7 5 1 2
+o	drop	v	1 3 5 6
+o	drown	v	2 3 4 5
+o	duality	n	3 2 1
+o	duet	n	2 1 4 3
+o	dumb	a	2 3 4 1
+o	dwell	v	3 1 2 4
+o	earnest	a	1 3 2
+o	earthquake	n	2 1
+o	ease	n	1 2 4 3
+o	ease	v	1 4 2 3
+o	easy	a	1 2 7 4
+o	ebb	n	2 1
+o	echo	n	1 3 2 4
+o	efface	v	3 2 1
+o	effort	n	2 3 4 1
+o	elementary	a	1 3 2
+o	elevate	v	2 3 1
+o	elevation	n	1 3 4 5
+o	elude	v	2 1 3
+o	embark	v	2 1 3
+o	embrace	v	2 3 1
+o	embroidery	n	2 1
+o	embryonic	a	2 1
+o	employ	v	2 1
+o	emptiness	n	3 1 2 4
+o	empty	v	1 2 4 3
+o	enamel	n	1 2 4 3
+o	encampment	n	1 3 2
+o	enchantment	n	1 3 2
+o	encounter	n	2 1 3 4
+o	encourage	v	2 1 3
+o	endure	v	1 2 4 5
+o	engine	n	1 3 2 4
+o	english	n	1 3 2 4
+o	engrave	v	1 3 2 4
+o	engross	v	2 1
+o	enjoy	v	3 2 1 5
+o	enter	v	1 2 4 6
+o	episcopal	a	2 1
+o	episcopate	n	2 1 3 4
+o	equalise	v	2 1
+o	equalize	v	2 1
+o	erect	v	2 1
+o	escape	n	1 4 2 5
+o	escape	v	1 4 2 3
+o	establish	v	1 2 4 3
+o	established	a	1 3 2 4
+o	establishment	n	1 4 2 3
+o	esteem	n	1 3 2
+o	estimable	a	1 3 2
+o	estimate	n	1 3 2 4
+o	estimation	n	2 3 1 4
+o	eulogy	n	2 1
+o	evaporate	v	1 3 2 4
+o	eve	n	2 1 3 4
+o	even	r	2 3 1 4
+o	ever	r	1 3 2
+o	evoke	v	2 1 4 5
+o	ewe	n	1 3 2
+o	exactly	r	1 3 2
+o	exalt	v	1 3 2 4
+o	exaltation	n	1 2 4 3
+o	examination	n	1 3 2 4
+o	examine	v	2 1 3 4
+o	excavate	v	4 1 2 3
+o	except	v	2 1
+o	excess	n	1 3 2 4
+o	exchange	n	1 3 5 4
+o	excite	v	2 1 4 3
+o	excitement	n	1 3 2 4
+o	exclamation	n	1 3 2
+o	excrescence	n	2 1
+o	excuse	n	3 1 2
+o	excuse	v	2 1 3 4
+o	execrable	a	1 3 2
+o	execration	n	1 3 2
+o	exercise	n	1 3 4 2
+o	exercise	v	1 2 4 3
+o	exhaust	v	2 3 1 4
+o	exit	n	1 3 2
+o	expanse	n	1 3 2
+o	expansion	n	1 2 4 3
+o	expel	v	1 4 2 3
+o	expend	v	2 1
+o	experience	v	1 2 4 3
+o	expire	v	3 1 2
+o	exploit	v	2 1 3
+o	extend	v	1 3 5 4
+o	extent	n	2 1
+o	external	a	2 3 1 4
+o	extract	v	1 2 4 3
+o	extravagance	n	1 3 2
+o	extremely	r	2 1
+o	eye	n	1 3 2 4
+o	fabrication	n	2 1 3 4
+o	face	n	1 3 4 2
+o	facility	n	1 3 5 2
+o	fade	v	2 1 3 4
+o	fail	v	5 2 11 8
+o	failure	n	2 1 3 5
+o	fair	a	3 6 7 1
+o	fair	n	1 2 4 3
+o	fairness	n	1 3 2 4
+o	fall	n	2 3 5 6
+o	fall	v	1 3 2 9
+o	falls	n	2 1
+o	false	a	1 2 4 3
+o	familiar	a	1 3 2 4
+o	familiarity	n	1 3 2 4
+o	fashion	n	1 3 2 4
+o	fast	r	2 1
+o	fate	n	3 2 1
+o	fauna	n	2 1
+o	favor	v	1 2 4 3
+o	favour	n	2 1 3 5
+o	favour	v	2 1 3 4
+o	fearless	a	2 1
+o	feast	n	3 1 4 2
+o	feeling	n	1 2 4 3
+o	fell	n	3 1 2
+o	fellow	n	1 3 2 4
+o	fertilise	v	1 3 2
+o	fertility	n	2 1 3
+o	fertilize	v	1 3 2
+o	fiber	n	1 2 5 3
+o	fibre	n	1 4 2 3
+o	field	n	1 3 2 4
+o	fiery	a	2 1 3
+o	fig	n	1 4 2 3
+o	fight	n	1 2 4 5
+o	fight	v	2 1 4 3
+o	fighter	n	1 3 2
+o	figure	v	2 5 1 3
+o	filament	n	2 1 3 4
+o	fill	v	1 3 2 8
+o	filled	a	1 3 2
+o	fine	a	2 1 4 3
+o	fire	n	1 3 2 4
+o	fire	v	2 1 4 3
+o	firmness	n	2 1 4 3
+o	first	n	4 3 1 2
+o	fish	n	1 2 4 3
+o	fix	v	2 3 6 8
+o	fixed	a	1 2 4 3
+o	flag	n	1 2 6 3
+o	flap	n	1 3 2 4
+o	flash	n	2 1 3 4
+o	flavor	n	2 1 3
+o	flavour	n	3 1 2
+o	flight	n	4 3 2 5
+o	fling	v	1 2 4 3
+o	flock	n	1 2 5 4
+o	flood	n	3 1 2 4
+o	floor	n	1 2 4 3
+o	flow	n	1 4 2 5
+o	flow	v	2 3 1 4
+o	flutter	n	4 2 3 1
+o	fly	v	1 11 6 2
+o	fold	v	1 2 4 3
+o	folly	n	1 3 4 2
+o	fool	n	3 1 2
+o	fool	v	1 3 4 2
+o	foolishness	n	1 3 2
+o	footprint	n	1 3 2
+o	footstep	n	1 3 2
+o	force	v	4 1 8 2
+o	ford	n	2 3 1 7
+o	forerunner	n	2 1 3
+o	fork	v	3 1 2 4
+o	forking	n	2 1
+o	form	n	1 3 2 4
+o	form	v	1 2 4 5
+o	formality	n	1 3 2
+o	former	a	2 3 1 4
+o	formidable	a	2 1
+o	fortify	v	1 2 5 3
+o	foundation	n	3 1 2 4
+o	founder	n	2 1 3
+o	fountain	n	1 3 2 4
+o	fracture	n	2 1 3
+o	frail	a	3 1 2
+o	fraud	n	1 3 2
+o	free	v	1 3 7 4
+o	freemasonry	n	2 1
+o	frequent	a	2 1
+o	frequent	v	2 1
+o	fresh	a	1 2 4 3
+o	friend	n	1 4 5 3
+o	fringe	n	4 1 3 5
+o	front	n	1 2 4 5
+o	fry	v	2 1 3
+o	fund	n	1 3 2
+o	furrow	v	3 1 2
+o	further	r	2 1 3
+o	fury	n	1 3 4 2
+o	gag	v	1 3 2 4
+o	gain	v	2 1 4 5
+o	gall	n	1 3 2 5
+o	gallant	a	1 2 4 3
+o	gallantry	n	2 3 1
+o	galvanise	v	1 3 2
+o	galvanize	v	1 3 2
+o	game	n	1 4 2 3
+o	garland	n	4 2 3 1
+o	garnish	v	2 1
+o	garrison	n	2 1 3
+o	gathering	n	2 1 3 4
+o	gauntlet	n	2 1 3 4
+o	gem	n	2 1 5 3
+o	generally	r	1 3 2
+o	gentile	n	3 2 1 4
+o	germ	n	2 3 1
+o	get	v	1 2 10 3
+o	giant	n	1 3 2 4
+o	gilded	a	1 4 2 3
+o	gimlet	n	2 1
+o	gipsy	n	2 1
+o	gird	v	2 1 3
+o	girdle	n	2 1 3
+o	girdle	v	2 1
+o	give	v	1 3 2 4
+o	glass	n	1 2 4 3
+o	gleaming	n	2 1
+o	globe	n	2 3 1
+o	gloomy	a	1 3 2
+o	glorification	n	2 1 3
+o	glorious	a	1 3 2
+o	gloss	n	2 1 3 4
+o	go	v	1 3 2 15
+o	gondola	n	2 1 3
+o	good	a	1 4 6 2
+o	goodness	n	2 1
+o	goodwill	n	3 1 2
+o	gossip	n	2 1 3
+o	gossip	v	2 1
+o	govern	v	3 1 2 4
+o	gown	n	1 4 2 5
+o	gradation	n	3 1 2
+o	grade	n	2 1 3 7
+o	graft	n	1 3 2
+o	grain	n	1 2 4 3
+o	grant	v	1 2 4 3
+o	grasp	n	2 1 4 3
+o	grass	n	1 2 5 4
+o	grate	v	1 4 2 3
+o	great	a	1 3 6 4
+o	green	a	1 3 2 4
+o	green	n	1 2 4 3
+o	grey	a	1 2 4 3
+o	grey	n	1 4 5 6
+o	grief	n	2 1
+o	grind	v	1 2 5 4
+o	grip	n	1 5 6 2
+o	ground	n	1 5 3 10
+o	group	n	1 3 2
+o	grow	v	2 3 1 10
+o	grumble	v	1 3 2 4
+o	guard	n	1 2 4 8
+o	guess	v	4 2 1 3
+o	guinea	n	2 1 3 4
+o	gull	n	2 1
+o	gum	n	3 1 2 4
+o	habanera	n	2 1
+o	habit	n	2 1 3 4
+o	habitation	n	2 1 3
+o	habituate	v	2 1
+o	hall	n	3 5 1 12
+o	handle	v	5 1 2 4
+o	handling	n	1 3 2
+o	happen	v	1 3 2 5
+o	hard	r	1 5 2 8
+o	harden	v	1 4 3 2
+o	hardness	n	1 3 2 4
+o	harmonious	a	1 2 4 3
+o	harmonise	v	5 2 1 6
+o	harmonize	v	5 2 1 6
+o	harvest	n	1 3 2 4
+o	hatchet	n	2 1
+o	hazard	n	2 1 3
+o	head	v	2 1 3 5
+o	headquarters	n	2 1 3
+o	heap	v	2 1 3
+o	hear	v	1 4 3 2
+o	heart	n	1 4 2 5
+o	heat	v	1 4 2 3
+o	heavenly	a	1 3 2
+o	heaviness	n	1 4 2 3
+o	hedgehog	n	2 1
+o	height	n	1 3 2 4
+o	hell	n	1 2 4 3
+o	help	n	1 3 2 4
+o	help	v	1 4 2 3
+o	heresy	n	2 1
+o	hermit	n	2 1
+o	high	n	1 5 2 3
+o	hill	n	1 2 5 3
+o	hint	n	5 2 1 3
+o	hire	v	2 3 1
+o	hit	v	5 6 1 2
+o	hive	n	2 1 3
+o	hog	n	1 3 2
+o	hold	n	1 9 2 3
+o	hold	v	2 1 3 4
+o	holder	n	1 3 2
+o	hollow	a	3 1 2
+o	hollow	n	1 3 2
+o	home	v	2 1
+o	hood	n	1 2 4 5
+o	hoop	n	1 2 4 3
+o	hope	n	2 1 3 4
+o	hope	v	2 3 1
+o	horn	n	1 2 4 6
+o	horseshoe	n	2 1
+o	host	n	1 3 4 5
+o	hot	a	1 3 2 4
+o	house	n	1 2 4 6
+o	hover	v	2 1 3 4
+o	hum	n	3 1 2
+o	humanity	n	2 1 3
+o	humble	v	2 1
+o	humiliation	n	1 2 4 3
+o	humor	n	2 1 3 4
+o	hunger	v	2 3 1
+o	hunt	n	5 4 7 6
+o	hunter	n	1 2 4 3
+o	hunting	n	1 3 2
+o	hurry	v	2 1 3
+o	hurt	n	1 4 5 2
+o	hurt	v	2 1 4 3
+o	hydra	n	3 4 1 2
+o	ice	n	1 2 4 5
+o	ignore	v	3 1 5 2
+o	illumination	n	1 2 4 3
+o	illustration	n	1 2 4 3
+o	illustrious	a	2 1
+o	imitation	n	1 3 2 4
+o	immortalise	v	2 1
+o	immortalize	v	2 1
+o	impertinent	a	1 3 2
+o	impress	v	2 3 1 4
+o	impure	a	1 3 2
+o	incision	n	2 1
+o	inclination	n	1 3 2 4
+o	incline	v	2 1 3 6
+o	inconvenience	n	2 1 3
+o	increase	n	1 3 2 5
+o	indeed	r	2 1
+o	indemnity	n	3 1 2
+o	independent	a	1 2 4 3
+o	index	n	2 1 3 4
+o	indulgence	n	1 2 5 4
+o	indulgent	a	2 1 3
+o	infer	v	3 1 2 4
+o	infernal	a	1 2 4 5
+o	infest	v	1 3 2
+o	infinite	a	1 2 4 3
+o	inflame	v	1 3 2 4
+o	inform	v	1 3 2
+o	inhabit	v	1 3 2
+o	inhuman	a	2 1
+o	initiation	n	1 2 4 3
+o	injure	v	1 3 2
+o	innate	a	3 1 2
+o	innocence	n	1 3 2
+o	innocent	a	1 2 4 3
+o	inquiry	n	1 3 2
+o	inscribe	v	1 2 4 3
+o	inside	a	2 1 3 4
+o	inspect	v	2 1 3
+o	instalment	n	2 1 3
+o	institution	n	1 2 4 3
+o	instruction	n	1 2 4 3
+o	insult	n	2 1
+o	intend	v	2 1 3 4
+o	interfere	v	2 1
+o	interior	a	1 3 4 2
+o	internal	a	1 4 3 5
+o	interpose	v	2 3 1 4
+o	interpreter	n	1 2 4 3
+o	interrogate	v	2 1
+o	interrupt	v	1 3 2 4
+o	intervention	n	1 2 4 3
+o	intimate	a	1 3 2 4
+o	intoxication	n	2 1 3
+o	introduction	n	1 3 2 4
+o	invite	v	2 1 4 3
+o	irritability	n	1 3 2
+o	issue	n	9 10 1 2
+o	itinerary	n	2 1 3
+o	jaw	n	1 3 2
+o	jet	n	2 1 3 6
+o	join	v	1 2 4 3
+o	joke	n	3 1 4 2
+o	juice	n	1 2 4 3
+o	jump	n	2 3 5 1
+o	jumping	n	2 1
+o	just	a	1 3 2 4
+o	just	r	2 3 1 4
+o	justify	v	2 1 3 4
+o	keel	n	2 1 3
+o	keen	a	1 5 2 3
+o	keep	n	2 1 3
+o	keep	v	3 1 10 11
+o	keeper	n	2 1
+o	kill	v	1 3 2 4
+o	killer	n	1 4 2 3
+o	knit	n	3 1 2
+o	knock	n	1 3 4 2
+o	knock	v	2 1 3 5
+o	knot	n	2 1 3 5
+o	knot	v	2 1 3
+o	knotty	a	2 1 4 3
+o	labor	n	2 1 4 5
+o	labour	n	4 3 1 2
+o	labour	v	2 3 1
+o	lace	n	2 1
+o	lace	v	1 4 2 3
+o	lacing	n	2 1 3
+o	lad	n	2 1
+o	lamb	n	1 5 3 4
+o	lament	n	1 3 2
+o	land	n	2 1 4 5
+o	land	v	3 1 2 4
+o	large	a	1 2 5 7
+o	lash	v	1 3 2 4
+o	lasso	n	2 1
+o	last	r	2 1
+o	lasting	a	2 3 1 4
+o	late	a	1 2 4 3
+o	latin	a	1 2 4 3
+o	launching	n	1 3 2
+o	lawful	a	1 2 4 3
+o	lay	v	2 1 5 3
+o	lead	n	1 2 4 5
+o	lead	v	1 3 2 5
+o	lean	a	1 3 2 4
+o	lean	v	1 2 4 5
+o	leap	n	1 2 4 3
+o	leave	v	2 1 5 3
+o	legal	a	1 4 2 3
+o	legitimate	a	1 4 3 2
+o	lemon	n	1 2 4 3
+o	lend	v	2 3 1
+o	let	v	1 2 6 3
+o	lettuce	n	2 3 1
+o	level	a	1 2 4 3
+o	level	v	3 1 2 4
+o	leveling	n	1 3 2
+o	liberally	r	2 1
+o	lick	v	1 2 4 3
+o	lie	n	1 3 2
+o	lie	v	2 4 5 3
+o	light	v	2 4 1 3
+o	lighten	v	1 2 4 3
+o	lighter	n	2 1 3
+o	lightly	r	1 2 5 4
+o	like	a	1 3 2 4
+o	limb	n	1 2 4 3
+o	line	n	1 2 4 5
+o	line	v	1 2 4 3
+o	link	v	1 3 2 4
+o	lip	n	1 3 2 5
+o	liquidator	n	2 1
+o	lira	n	1 3 2
+o	litter	n	1 4 2 3
+o	liturgy	n	2 1
+o	live	v	1 2 4 3
+o	lively	a	3 2 1 5
+o	living	n	2 1 3 4
+o	load	n	1 3 2 4
+o	loading	n	1 2 4 3
+o	loathsome	a	2 1
+o	lock	v	7 1 2 3
+o	lodge	v	1 3 4 2
+o	lofty	a	2 1 3
+o	loneliness	n	1 3 2
+o	lonely	a	2 1 3 4
+o	look	n	2 1 3 4
+o	look	v	1 4 3 2
+o	loose	a	4 6 8 9
+o	loose	v	2 3 4 1
+o	loosen	v	1 4 5 2
+o	lot	n	1 4 5 2
+o	lucre	n	2 1
+o	lump	n	1 2 4 3
+o	lute	n	2 1
+o	luxuriant	a	3 1 2
+o	luxurious	a	2 1
+o	madness	n	4 1 5 2
+o	mail	n	1 3 2 4
+o	maintenance	n	1 2 4 3
+o	major	n	2 4 1 3
+o	majority	n	1 3 2
+o	make	v	1 3 4 6
+o	maker	n	1 3 2
+o	malady	n	2 1
+o	manage	v	3 1 2 4
+o	maneuver	n	1 3 4 2
+o	manifestation	n	1 2 5 3
+o	manikin	n	2 3 1
+o	manly	a	2 1
+o	manna	n	2 1
+o	manoeuvre	n	2 3 4 1
+o	manoeuvre	v	1 3 2
+o	mansion	n	2 1
+o	mantle	n	1 3 4 5
+o	manufacturer	n	2 1
+o	march	v	1 3 2 5
+o	mark	n	2 1 3 4
+o	mark	v	1 2 5 7
+o	market	n	1 2 4 3
+o	marry	v	2 1
+o	marsh	n	1 3 2
+o	martyr	v	2 1
+o	mask	v	3 1 2 4
+o	mason	n	4 3 5 1
+o	mass	n	4 1 3 2
+o	massive	a	1 3 2 4
+o	match	n	1 3 4 5
+o	material	a	2 1 4 3
+o	material	n	1 3 2 4
+o	matter	n	1 3 2 5
+o	matured	a	2 1
+o	mead	n	3 1 2
+o	meal	n	1 3 2
+o	meanwhile	r	2 1
+o	medicine	n	1 3 2 4
+o	meeting	n	2 1 3 4
+o	melody	n	2 1
+o	memory	n	3 1 2 4
+o	mendicant	n	2 1
+o	mentality	n	2 1
+o	mention	n	1 3 2
+o	meridian	n	2 3 1
+o	mesh	n	1 3 5 2
+o	mess	n	4 1 3 5
+o	mi	n	2 4 1 3
+o	middle	a	1 3 4 2
+o	middle	n	1 2 4 3
+o	mild	a	1 3 2
+o	milk	n	1 2 4 3
+o	mill	n	4 5 1 2
+o	miller	n	4 5 6 1
+o	mind	n	1 2 4 5
+o	minister	n	1 2 4 3
+o	mischance	n	2 1
+o	mischievousness	n	2 1 3
+o	misfortune	n	2 1
+o	mishap	n	2 1
+o	miss	v	1 3 2 6
+o	mitre	n	1 3 2
+o	mix	v	1 3 4 5
+o	mizzen	n	2 1
+o	mobilise	v	2 1 4 3
+o	mobilize	v	2 3 1 4
+o	mockery	n	1 3 2
+o	mode	n	1 2 4 3
+o	model	v	2 1 3 4
+o	modeling	n	3 1 2
+o	moderate	v	1 2 4 6
+o	modernism	n	1 3 2
+o	mold	n	2 1 3 8
+o	mold	v	3 1 5 2
+o	molding	n	4 2 1 3
+o	monologue	n	1 3 2
+o	monster	n	1 3 2 4
+o	monstrosity	n	2 1
+o	moor	v	2 1 3
+o	morality	n	2 1
+o	morsel	n	2 1
+o	mosaic	n	1 2 4 6
+o	motion	n	2 1 3 4
+o	motley	a	2 1
+o	mould	n	7 5 8 1
+o	mould	v	2 1 3
+o	moulding	n	3 1 2 4
+o	mound	n	1 3 2 4
+o	mount	n	3 5 1 2
+o	mount	v	2 1 3 4
+o	mouse	n	1 2 4 3
+o	mouthpiece	n	1 2 5 6
+o	move	n	3 4 1 2
+o	move	v	2 3 7 1
+o	mow	v	2 1
+o	multitude	n	2 1 3
+o	mummify	v	1 3 2
+o	murmur	n	2 1 3 4
+o	muscle	n	1 2 5 4
+o	mushroom	n	1 2 4 3
+o	mutilate	v	1 3 2
+o	mystic	a	2 3 1
+o	mystify	v	2 1
+o	naiad	n	2 1
+o	naive	a	1 3 4 5
+o	nakedness	n	2 1 3
+o	name	v	1 4 3 5
+o	nation	n	1 2 4 3
+o	navigator	n	1 3 2
+o	nazarene	n	1 3 2
+o	neck	n	1 3 4 5
+o	need	v	2 1 3
+o	negation	n	2 1 3
+o	neighborhood	n	1 2 4 3
+o	net	n	1 2 4 5
+o	news	n	2 1 4 5
+o	nice	a	1 4 2 3
+o	niche	n	2 1 3 4
+o	night	n	1 6 3 2
+o	normal	a	1 2 4 3
+o	norman	n	3 1 2
+o	north	n	3 4 6 5
+o	note	n	1 4 6 3
+o	notebook	n	2 1
+o	notice	n	6 7 1 2
+o	notion	n	2 1 3 4
+o	number	v	2 1 4 5
+o	nurse	n	2 1
+o	nurse	v	3 2 1 4
+o	nutrition	n	2 1 3
+o	objection	n	1 2 4 3
+o	oblige	v	1 3 2
+o	obliterate	v	1 3 2 4
+o	obscene	a	1 3 2
+o	obscure	a	1 2 5 6
+o	obstinate	a	2 1 3
+o	occupation	n	1 2 4 3
+o	oceanic	a	1 3 2
+o	odium	n	2 1
+o	offence	n	2 4 3 5
+o	offend	v	1 4 3 2
+o	offense	n	1 3 2 4
+o	offering	n	1 3 2 4
+o	ogre	n	2 1
+o	oil	n	1 2 4 3
+o	ointment	n	2 1
+o	older	a	1 3 2
+o	olive	n	2 1 3 4
+o	open	n	4 1 2 3
+o	opera	n	1 3 2
+o	operate	v	1 4 2 3
+o	operation	n	2 1 3 4
+o	oppose	v	1 4 6 2
+o	opposite	n	2 1 3 4
+o	orange	n	3 1 2 5
+o	order	v	3 1 2 6
+o	ordination	n	1 3 2
+o	organ	n	1 3 2 4
+o	organise	v	1 2 4 3
+o	outburst	n	1 3 2
+o	outrage	n	2 4 1 3
+o	outside	a	1 3 4 2
+o	overlook	v	1 4 2 3
+o	overshadow	v	1 3 2
+o	overwhelm	v	3 1 2 4
+o	pack	n	1 2 6 3
+o	pagan	n	3 1 2
+o	page	n	1 3 4 2
+o	pain	v	2 1
+o	painful	a	1 2 4 3
+o	palace	n	1 2 4 3
+o	pale	a	2 1 3 4
+o	palm	n	1 3 2 4
+o	pan	n	1 3 2 4
+o	panel	n	1 3 4 5
+o	paper	n	1 3 2 4
+o	paralytic	a	2 1
+o	parasitic	a	1 3 2
+o	parcel	n	1 4 2 3
+o	pardon	n	1 3 2
+o	park	n	2 1 3 5
+o	parody	v	2 1
+o	part	n	1 2 4 3
+o	part	v	1 2 5 4
+o	parting	n	2 1
+o	partisan	n	2 1 3
+o	party	n	1 3 2 4
+o	pass	v	1 3 4 2
+o	passer	n	1 2 4 3
+o	passing	n	1 5 3 4
+o	paste	n	1 2 4 3
+o	pasture	v	2 1
+o	pat	n	2 1
+o	patch	n	1 3 2 5
+o	path	n	1 3 2 4
+o	pathetic	a	2 3 1
+o	patronage	n	1 2 4 3
+o	pattern	n	3 6 1 2
+o	pavement	n	1 3 2
+o	peace	n	1 3 2 4
+o	peach	n	1 2 4 3
+o	peak	n	2 4 3 1
+o	peculiar	a	2 1 3 4
+o	peer	n	2 1
+o	penalty	n	1 2 4 3
+o	penance	n	2 1 3
+o	pepper	n	1 3 2 4
+o	peril	n	2 1 3
+o	perimeter	n	3 2 1
+o	period	n	1 3 7 2
+o	person	n	1 3 2
+o	perturb	v	1 3 4 2
+o	pest	n	2 1 3 4
+o	petty	a	3 1 2
+o	phrase	n	1 2 4 3
+o	pick	n	1 2 7 6
+o	pick	v	2 1 5 4
+o	picket	n	2 1 3 4
+o	picture	n	2 4 8 1
+o	picture	v	2 1
+o	piece	n	2 1 4 5
+o	pierce	v	2 5 1 3
+o	pike	n	2 1 3 4
+o	pile	n	1 3 2 5
+o	pile	v	1 3 2
+o	piles	n	2 1
+o	pillage	n	2 1
+o	pilot	n	1 2 4 3
+o	pilotage	n	2 1
+o	pincer	n	2 1
+o	pinch	n	2 6 4 5
+o	pinch	v	1 2 4 5
+o	pinnacle	n	1 3 2
+o	piping	n	2 1 3
+o	pit	n	1 3 2 5
+o	pitiful	a	1 3 2
+o	pity	n	3 2 1
+o	pivot	n	2 1 3
+o	place	v	1 2 16 4
+o	plain	a	1 3 4 2
+o	plane	n	2 1 3 4
+o	planet	n	1 3 2
+o	plant	n	2 1 3 4
+o	plant	v	5 1 2 3
+o	plaster	n	1 4 2 3
+o	plate	n	1 4 2 9
+o	play	n	5 1 7 3
+o	player	n	1 3 2 4
+o	plead	v	1 3 2 4
+o	pleasure	n	1 2 5 3
+o	pledge	v	1 3 2 4
+o	plot	n	3 1 2 4
+o	plough	n	2 1
+o	plow	v	1 3 2
+o	pluck	v	1 2 4 6
+o	plume	n	3 1 2
+o	plunder	v	1 3 2 4
+o	plunge	v	2 1 3 5
+o	pocketbook	n	2 1 3 4
+o	point	n	1 8 3 2
+o	polar	a	1 2 5 3
+o	pole	n	2 3 1 6
+o	polish	v	2 1 3
+o	pomegranate	n	2 1
+o	pomp	n	2 1
+o	pontifical	a	2 1 3
+o	pool	n	2 1 3 5
+o	port	n	1 2 4 3
+o	porter	n	2 1 3 7
+o	portfolio	n	1 3 4 2
+o	position	n	1 2 6 4
+o	possess	v	2 1 3
+o	post	n	1 2 4 3
+o	posture	n	1 3 2 4
+o	pouf	n	2 1
+o	pound	n	2 1 4 5
+o	pound	v	1 2 4 3
+o	pour	v	1 3 2 5
+o	power	n	1 2 5 3
+o	practise	v	2 1 3
+o	prayer	n	1 2 4 3
+o	precaution	n	2 3 1
+o	precious	a	1 2 4 3
+o	precursor	n	1 3 2
+o	preference	n	2 1 3 4
+o	premium	n	1 2 5 4
+o	preparation	n	4 1 2 3
+o	present	n	2 1 3
+o	present	v	2 1 4 3
+o	preservation	n	4 1 2 3
+o	preserve	v	2 3 1 4
+o	press	n	2 3 1 5
+o	press	v	1 2 6 4
+o	presume	v	1 4 3 2
+o	presumption	n	3 1 2 4
+o	pretence	n	2 1 3 4
+o	pretense	n	2 1 5 3
+o	pretension	n	1 3 2
+o	previous	a	2 1 3
+o	prick	v	1 3 2 4
+o	prise	v	1 3 2
+o	private	a	1 4 2 3
+o	prize	v	1 3 2
+o	process	n	1 3 5 2
+o	proclamation	n	2 1
+o	prodigality	n	2 1
+o	prodigy	n	1 3 2
+o	production	n	1 3 2 4
+o	profane	a	2 3 4 1
+o	profess	v	1 2 6 4
+o	progress	n	1 3 2
+o	progressive	a	2 1 4 3
+o	project	v	1 3 4 7
+o	prolongation	n	2 1 3
+o	promenade	n	1 2 5 4
+o	promise	v	1 2 4 3
+o	promotion	n	3 1 2 4
+o	proof	v	1 2 4 5
+o	propagate	v	3 2 1 4
+o	proper	a	1 2 4 3
+o	prophecy	n	2 1
+o	proposition	n	2 1 3 4
+o	proselytism	n	2 1
+o	prospect	n	2 1 4 5
+o	prove	v	2 1 3 4
+o	provocation	n	3 1 2
+o	provoke	v	2 3 1 4
+o	proximity	n	2 1 3
+o	psyche	n	2 1 3
+o	pull	v	1 3 2 6
+o	pulse	n	2 1 3 4
+o	pupil	n	1 3 2
+o	puritan	n	1 3 2
+o	pursue	v	2 1 3 4
+o	push	n	1 2 5 3
+o	quarter	n	1 2 4 5
+o	quest	v	2 1 4 3
+o	question	v	2 1 3 5
+o	quick	a	1 3 2 5
+o	quiet	a	1 3 5 4
+o	quietly	r	1 4 2 3
+o	quill	n	2 4 1 3
+o	quit	v	2 3 4 1
+o	quiver	v	2 3 1
+o	race	n	3 2 4 1
+o	radiate	v	2 1 3 5
+o	rage	n	2 1 3 4
+o	raging	a	3 2 1
+o	raise	n	1 2 4 3
+o	raise	v	2 3 4 1
+o	ram	n	2 3 4 5
+o	rash	a	2 1
+o	rate	n	1 2 4 3
+o	rather	r	2 3 1 4
+o	ravage	v	2 1
+o	re	n	3 2 1
+o	reach	v	1 3 2 4
+o	ready	v	2 1
+o	realise	v	2 1 4 3
+o	realization	n	2 1 3 4
+o	realize	v	2 3 1 5
+o	reason	n	1 2 5 4
+o	recall	v	1 2 4 3
+o	receive	v	1 3 2 5
+o	recess	n	2 1 4 3
+o	reckon	v	4 5 6 1
+o	recognise	v	1 5 7 8
+o	recognize	v	1 2 4 3
+o	recover	v	1 2 6 3
+o	rectify	v	1 4 2 3
+o	redeem	v	1 2 4 3
+o	reed	n	1 4 2 5
+o	reflection	n	1 3 2 4
+o	reform	v	1 2 4 3
+o	refrain	v	2 1
+o	refuge	n	1 3 2 4
+o	refusal	n	2 1
+o	refuse	v	1 4 2 3
+o	regard	n	1 5 2 7
+o	regeneration	n	1 3 2 4
+o	register	v	1 3 2 4
+o	regret	v	1 2 4 3
+o	regularity	n	2 1
+o	regulate	v	1 3 2 4
+o	regulation	n	2 1 5 3
+o	reject	v	1 2 7 3
+o	rejoice	v	1 3 2
+o	relate	v	3 2 4 1
+o	relationship	n	4 1 2 3
+o	relay	n	1 4 2 5
+o	relief	n	1 3 4 2
+o	relieve	v	1 2 4 6
+o	religious	a	1 2 4 3
+o	relish	n	3 1 2
+o	remedy	v	2 1
+o	remove	v	1 3 2 6
+o	render	v	1 3 4 5
+o	renounce	v	3 2 1 4
+o	repair	v	1 5 3 2
+o	reparation	n	1 3 2 4
+o	repeat	v	1 2 4 3
+o	repress	v	2 3 1 4
+o	reproduce	v	1 2 4 3
+o	reproduction	n	1 3 2 4
+o	require	v	1 4 2 3
+o	reserve	n	2 1 3 5
+o	reserve	v	2 1 3 4
+o	reservoir	n	2 1 3 4
+o	residence	n	1 3 2 4
+o	resignation	n	1 3 2
+o	resist	v	2 1 4 6
+o	resistance	n	1 2 4 3
+o	resolve	n	2 1
+o	respect	n	2 3 1 4
+o	respiration	n	3 2 1
+o	respite	n	1 3 2 4
+o	responsibility	n	1 3 2
+o	rest	v	1 3 2 4
+o	restlessness	n	1 4 3 2
+o	restoration	n	1 3 2 4
+o	restraint	n	1 5 2 3
+o	resurrection	n	2 1
+o	resuscitate	v	2 1
+o	retain	v	3 1 4 2
+o	retard	v	1 2 4 3
+o	return	v	1 4 3 2
+o	reverse	n	2 3 1 4
+o	reverse	v	2 1 3 5
+o	review	n	1 5 4 6
+o	revolutionary	a	1 2 4 3
+o	revolve	v	2 1 3
+o	rhetoric	n	1 3 4 2
+o	rhythm	n	1 2 4 5
+o	ribbon	n	1 4 3 2
+o	richly	r	2 3 1
+o	ride	v	1 2 4 3
+o	rig	n	1 3 2 5
+o	right	a	1 4 3 7
+o	right	r	10 1 2 3
+o	rigidity	n	2 1
+o	ring	n	2 3 4 1
+o	ring	v	1 3 2 6
+o	ripe	a	1 2 4 5
+o	rise	n	2 1 4 6
+o	rise	v	1 2 4 3
+o	risk	n	1 2 4 3
+o	roar	v	1 2 5 3
+o	rob	v	2 1
+o	robust	a	1 3 4 2
+o	roll	n	1 3 4 2
+o	roller	n	1 2 4 3
+o	romance	n	1 3 2 4
+o	romantic	a	1 3 2
+o	room	n	3 1 2 4
+o	root	n	1 3 2 4
+o	root	v	4 1 2 3
+o	rosy	a	3 1 4 2
+o	rough	a	1 2 5 6
+o	round	a	1 3 2
+o	round	n	1 2 7 3
+o	round	v	2 1 6 3
+o	rouse	v	1 4 3 2
+o	rout	v	1 4 3 2
+o	rubber	n	1 3 2 5
+o	rubbing	n	1 3 2
+o	ruffle	v	2 1 4 3
+o	ruler	n	2 1
+o	run	n	1 3 2 7
+o	run	v	1 2 4 6
+o	running	n	2 1 3 5
+o	rush	n	2 1 4 3
+o	rush	v	1 2 7 5
+o	rut	n	2 1 3
+o	sacred	a	1 3 2 4
+o	sacrifice	n	1 2 4 3
+o	sacrifice	v	4 1 2 3
+o	safe	a	1 4 2 3
+o	safety	n	6 1 2 4
+o	sail	v	1 4 2 3
+o	salon	n	2 3 1
+o	salt	n	1 2 4 3
+o	salt	v	1 2 4 3
+o	salutation	n	2 1 3
+o	salute	n	3 2 1
+o	salute	v	2 3 5 6
+o	salvation	n	1 2 4 3
+o	sanctuary	n	2 1 3
+o	sash	n	2 1
+o	satyr	n	2 1
+o	save	v	1 3 4 5
+o	savior	n	2 1
+o	saviour	n	2 1
+o	savory	a	3 1 2
+o	savoury	a	3 1 2
+o	scale	n	1 7 3 6
+o	scatter	v	2 4 3 5
+o	scene	n	1 2 4 5
+o	scent	n	1 3 2
+o	schooling	n	2 1 3
+o	scourge	v	2 1 3
+o	scrape	v	1 3 2 4
+o	scratch	n	2 4 1 6
+o	scratch	v	2 1 3 6
+o	screen	n	1 3 2 5
+o	screw	n	3 1 2 4
+o	scribe	n	2 3 1 4
+o	scrupulous	a	2 1
+o	seal	n	1 2 4 3
+o	search	v	1 2 4 3
+o	second	v	2 1
+o	secondary	a	1 3 4 5
+o	section	n	1 2 4 3
+o	secure	v	1 3 2 4
+o	see	v	1 3 2 4
+o	seize	v	1 2 4 5
+o	seizure	n	1 2 4 3
+o	send	v	1 2 4 3
+o	sensation	n	1 3 2 4
+o	sentence	n	2 1 3
+o	separate	v	1 2 4 3
+o	separation	n	1 2 5 4
+o	serene	a	2 1
+o	series	n	1 4 2 5
+o	serious	a	1 3 2 4
+o	serve	v	1 3 2 4
+o	set	n	1 3 2 4
+o	set	v	1 3 4 5
+o	settler	n	1 3 2
+o	severity	n	4 1 3 2
+o	shake	n	4 3 1 2
+o	shake	v	2 3 1 4
+o	share	v	2 3 1 4
+o	sharp	a	2 3 6 5
+o	sharpness	n	1 2 5 4
+o	sharpshooter	n	2 1 3
+o	sheathe	v	2 1 3
+o	shed	v	2 3 1 4
+o	sheet	n	1 3 2 7
+o	shell	n	1 3 2 4
+o	shellfish	n	2 1
+o	shelter	n	1 2 4 3
+o	shield	n	2 1 3
+o	shine	v	2 3 4 6
+o	shining	a	2 3 1
+o	ship	v	1 3 2 4
+o	shiver	n	2 1
+o	shiver	v	2 1
+o	shock	n	1 2 4 5
+o	shock	v	2 1 5 3
+o	shoot	v	3 1 2 4
+o	shore	v	1 3 2
+o	shorten	v	2 1 3 4
+o	shot	n	2 1 3 5
+o	shoulder	n	1 3 2 4
+o	show	v	3 1 4 2
+o	shower	n	1 3 2 4
+o	shrink	v	1 3 4 2
+o	shroud	v	1 3 2
+o	sick	a	1 2 4 6
+o	sickly	a	2 1
+o	side	n	1 3 2 4
+o	sideboard	n	1 3 2
+o	sight	n	1 3 2 5
+o	sign	n	1 3 4 5
+o	signalise	v	2 1 3 4
+o	signalize	v	2 1 3 4
+o	significance	n	1 3 2
+o	silence	n	2 1 3 4
+o	silent	a	1 2 6 4
+o	silver	a	2 1 3 4
+o	silvery	a	2 1 3
+o	sin	n	1 2 4 5
+o	single	a	3 2 6 1
+o	sinister	a	1 3 2
+o	sink	v	5 1 2 9
+o	sitting	n	2 3 1 4
+o	size	n	1 2 4 5
+o	sketch	n	1 2 4 3
+o	sketch	v	2 1
+o	skin	n	1 3 2 4
+o	skip	v	1 3 5 4
+o	skipper	n	2 1 3
+o	skirt	n	1 2 4 3
+o	slant	n	2 1
+o	slant	v	1 3 2 4
+o	slash	n	1 2 4 3
+o	slaughter	n	1 3 2
+o	slaughter	v	2 1
+o	sleep	n	1 2 4 3
+o	sleeping	n	1 3 2
+o	slice	n	2 4 1 5
+o	slide	n	1 3 2 4
+o	slight	a	2 1 3
+o	sling	n	2 1 3 5
+o	slip	n	1 2 4 3
+o	slowness	n	2 1 3
+o	slug	n	1 3 2 4
+o	smash	v	2 1 4 5
+o	smear	v	2 1 3 4
+o	smith	n	2 1 4 3
+o	smother	v	3 1 5 4
+o	snake	n	1 2 5 4
+o	snare	n	1 3 4 2
+o	snore	n	2 1
+o	snow	n	1 2 4 3
+o	soak	v	1 3 2 5
+o	sob	n	3 1 2
+o	sobriety	n	1 2 4 3
+o	soft	a	3 1 5 2
+o	soften	v	1 4 2 5
+o	soil	n	2 3 1 4
+o	sole	n	1 2 4 3
+o	solicit	v	1 5 4 2
+o	solidly	r	2 1
+o	solitary	a	1 2 4 5
+o	solitary	n	2 1
+o	sop	n	1 3 2
+o	sorrow	n	3 1 2 4
+o	soul	n	1 3 2 4
+o	sound	a	1 2 4 3
+o	sound	n	4 1 2 3
+o	sound	v	1 2 4 3
+o	sour	a	1 2 4 3
+o	source	n	1 3 2 4
+o	south	n	1 3 2 4
+o	spacious	a	2 1
+o	spare	a	1 2 4 3
+o	spark	n	2 1 3 4
+o	speaker	n	3 1 2
+o	spectre	n	2 1
+o	speech	n	1 3 4 2
+o	spell	v	1 3 2 4
+o	sphere	n	1 2 4 3
+o	spin	v	1 3 6 5
+o	spiral	n	1 2 4 3
+o	spit	v	1 2 4 3
+o	splendor	n	2 1
+o	splendour	n	2 1
+o	split	v	2 1 3 4
+o	spoil	v	2 4 8 1
+o	spot	n	1 4 5 2
+o	spot	v	1 3 4 6
+o	spread	v	1 3 4 8
+o	spring	v	1 3 2 4
+o	sprinkle	v	1 3 2 4
+o	spur	n	4 5 1 2
+o	spur	v	2 3 4 1
+o	spy	v	1 2 4 3
+o	square	a	1 4 5 6
+o	squeeze	v	1 2 5 9
+o	staff	n	3 2 5 4
+o	stage	n	3 4 1 7
+o	stake	n	3 2 1 5
+o	stalk	n	2 3 4 5
+o	stamp	n	1 3 2 4
+o	stand	n	2 3 4 1
+o	stand	v	12 5 1 2
+o	standard	n	6 5 1 2
+o	star	n	1 3 2 4
+o	start	n	1 3 2 6
+o	start	v	3 4 5 1
+o	statement	n	1 2 5 3
+o	station	n	1 4 5 3
+o	stature	n	2 1
+o	stay	n	1 3 5 4
+o	steady	a	1 3 4 2
+o	steal	v	1 3 2
+o	steamer	n	3 1 2 4
+o	steer	v	1 3 2
+o	stem	n	2 1 5 4
+o	step	n	2 4 3 5
+o	step	v	2 1 3 6
+o	sterility	n	2 1
+o	stick	n	1 2 6 7
+o	stick	v	3 1 4 8
+o	stiff	a	1 2 6 3
+o	stigma	n	2 1 3 4
+o	stimulate	v	1 4 3 2
+o	sting	n	1 3 2 4
+o	sting	v	2 3 1 4
+o	stir	v	2 1 4 6
+o	stony	a	1 3 2
+o	stop	n	2 1 3 4
+o	stop	v	1 3 2 5
+o	stoppage	n	1 3 2
+o	store	n	1 2 4 3
+o	story	n	2 1 6 3
+o	straight	a	2 3 4 5
+o	strain	n	1 2 4 3
+o	straits	n	2 1
+o	strand	n	1 2 6 5
+o	strand	v	1 3 2
+o	stratum	n	1 3 2
+o	streak	n	3 2 1 4
+o	stream	n	1 4 2 5
+o	streamer	n	1 4 2 3
+o	strict	a	2 1 5 3
+o	stride	n	2 1 3
+o	strident	a	1 4 3 2
+o	strike	v	1 4 6 3
+o	striker	n	2 1 3 4
+o	string	v	1 3 2 4
+o	stripe	n	2 5 3 4
+o	stroke	n	1 2 5 7
+o	struggle	v	1 2 4 3
+o	studio	n	1 3 2
+o	stun	v	2 1 3
+o	stunned	a	1 3 2
+o	stupefaction	n	2 1 3
+o	stupefy	v	2 3 1
+o	stupor	n	2 1
+o	subdue	v	1 3 2 6
+o	subject	n	1 2 4 3
+o	subject	v	1 2 4 3
+o	submit	v	1 7 3 2
+o	subscribe	v	1 3 2 4
+o	succession	n	1 3 2 4
+o	suffer	v	1 2 4 8
+o	suffocate	v	1 3 2 4
+o	suggestion	n	2 1 4 5
+o	suit	n	1 2 5 3
+o	sulky	a	1 3 2
+o	summons	n	1 3 2
+o	supplementary	a	2 1
+o	support	v	1 7 4 11
+o	supporter	n	4 1 2 3
+o	suppression	n	3 1 2 4
+o	supreme	a	1 2 4 3
+o	surety	n	1 4 3 2
+o	surmount	v	1 2 4 3
+o	surpass	v	2 1 4 3
+o	surrender	v	2 1
+o	surround	v	1 2 4 3
+o	suspect	v	1 3 2
+o	suspense	n	3 1 2
+o	suspension	n	1 3 2 6
+o	suspicion	n	2 3 4 1
+o	suspicious	a	2 1
+o	sustain	v	1 5 6 7
+o	swallow	v	1 3 2 4
+o	swear	v	2 1 3 4
+o	sweat	n	1 3 2 4
+o	sweet	a	1 4 3 5
+o	sweet	n	3 1 5 4
+o	sweetness	n	1 2 4 3
+o	sycamore	n	3 1 2 4
+o	sympathy	n	1 3 2
+o	tabernacle	n	2 1 3
+o	table	n	2 1 3 4
+o	tack	n	1 3 5 2
+o	tacking	n	2 1
+o	take	n	2 1
+o	take	v	1 2 4 11
+o	tale	n	2 1
+o	talk	n	1 5 2 3
+o	tame	v	1 2 4 5
+o	tangible	a	4 1 2 3
+o	tangle	n	2 1
+o	tank	n	2 1 3 4
+o	tap	n	1 3 4 2
+o	taper	n	1 4 2 3
+o	tapestry	n	1 3 2
+o	tartar	n	3 1 2 4
+o	task	n	2 1
+o	taste	n	1 3 2 4
+o	taste	v	3 1 2 4
+o	tasting	n	2 1 3
+o	tea	n	1 2 4 3
+o	team	n	2 1
+o	tear	n	1 4 2 3
+o	tedium	n	2 1
+o	tell	v	3 1 2 4
+o	teller	n	2 1 4 3
+o	temper	n	2 1 3 4
+o	tenacious	a	2 3 1
+o	tender	a	1 3 4 5
+o	tenderness	n	1 3 4 5
+o	tenor	n	2 1 3 4
+o	tension	n	1 2 4 3
+o	test	n	1 2 5 4
+o	thickness	n	1 3 4 2
+o	thin	v	1 4 3 2
+o	thread	v	2 5 1 3
+o	thresh	v	1 3 2 4
+o	thrill	n	2 1 3
+o	thrill	v	1 2 4 3
+o	throne	n	1 3 2
+o	throw	v	1 3 4 5
+o	thrust	n	1 3 2 4
+o	thrust	v	2 1 3 4
+o	thunderclap	n	2 1
+o	ticket	n	1 2 5 4
+o	tickle	n	2 1
+o	tie	n	1 3 2 5
+o	tie	v	1 2 4 3
+o	tighten	v	1 3 2 4
+o	tiller	n	1 3 2 4
+o	timid	a	1 3 2
+o	tin	n	1 4 2 3
+o	tinge	v	2 1
+o	tire	v	1 2 4 3
+o	together	r	2 1 3 4
+o	topaz	n	1 3 2
+o	torment	n	1 3 5 4
+o	torment	v	1 3 2
+o	torrent	n	2 1 3
+o	toss	v	1 4 2 3
+o	totter	v	1 3 2
+o	touch	n	5 1 7 2
+o	touch	v	1 2 6 3
+o	touching	n	2 1
+o	toughness	n	1 2 4 3
+o	track	n	3 2 4 1
+o	trade	n	2 1 6 4
+o	trail	v	1 2 4 3
+o	train	v	2 1 4 3
+o	transfer	v	4 3 1 2
+o	transfiguration	n	2 4 1 3
+o	transformation	n	1 2 4 5
+o	translate	v	1 3 2 4
+o	translator	n	1 3 2
+o	transparent	a	1 2 4 3
+o	transportation	n	1 2 6 5
+o	trap	n	1 3 2 4
+o	traverse	v	2 1 3
+o	treacherous	a	2 1
+o	treachery	n	2 1
+o	treble	v	2 1
+o	tremendous	a	2 1 3
+o	trench	n	1 3 2
+o	trial	n	1 2 4 3
+o	trio	n	2 1 3 4
+o	trip	n	1 2 4 3
+o	triple	a	2 1
+o	triple	n	1 3 2
+o	triumph	n	2 1
+o	triumph	v	1 2 4 3
+o	trophy	n	2 1
+o	trot	n	2 1 3 4
+o	trouble	n	2 5 4 1
+o	trust	v	3 1 5 6
+o	tub	n	2 1 3
+o	tube	n	1 3 2 4
+o	turf	n	1 3 2
+o	turn	n	1 3 2 5
+o	turn	v	1 2 5 4
+o	turret	n	2 1
+o	turtle	n	2 1
+o	twist	v	2 1 3 5
+o	tympanum	n	2 1 3
+o	uncertain	a	2 1 3 4
+o	uncertainty	n	2 1
+o	uncover	v	2 1
+o	unction	n	1 4 3 2
+o	understanding	n	1 4 2 3
+o	undulate	v	1 3 2 4
+o	undulation	n	3 2 1
+o	uneasiness	n	2 1 4 3
+o	uneasy	a	1 3 2 4
+o	unfold	v	1 3 4 2
+o	unhappily	r	2 1
+o	unhappy	a	4 1 2 3
+o	unite	v	2 1 4 3
+o	unity	n	1 3 2
+o	universe	n	1 3 2
+o	untangle	v	2 1
+o	unusual	a	1 3 2
+o	upright	a	2 1 3
+o	uproar	n	2 1
+o	upset	v	1 4 2 5
+o	use	n	1 3 2 5
+o	usher	n	2 3 1
+o	ut	n	3 1 2
+o	utilitarian	a	2 1
+o	utter	v	1 2 4 3
+o	value	v	2 3 1 4
+o	van	n	2 1 3 5
+o	vanish	v	1 2 4 3
+o	vaporise	v	1 3 2 4
+o	variation	n	1 2 4 3
+o	variety	n	2 1 3 6
+o	vat	n	2 1
+o	vault	n	3 1 2 4
+o	vega	n	2 1
+o	vegetation	n	1 2 4 3
+o	vehicle	n	1 2 4 3
+o	veil	n	1 2 4 3
+o	vein	n	1 2 4 3
+o	venture	v	3 2 1
+o	vertical	a	1 3 2 4
+o	vessel	n	2 1 3
+o	vex	v	1 4 2 3
+o	vicious	a	2 1 4 3
+o	victor	n	2 1
+o	view	n	1 2 4 3
+o	vigil	n	2 3 1
+o	vision	n	1 2 5 3
+o	visit	n	2 1 3 4
+o	void	n	2 1
+o	voluptuous	a	1 3 2
+o	vomit	n	3 1 2
+o	wait	n	2 1
+o	wait	v	1 3 2 4
+o	wake	n	1 2 4 3
+o	wake	v	1 5 4 2
+o	walk	n	2 3 4 1
+o	walk	v	1 2 4 3
+o	wander	v	1 3 4 5
+o	want	n	3 1 2 4
+o	ware	n	2 1
+o	warm	a	1 2 6 3
+o	warn	v	1 4 2 3
+o	warrant	n	1 2 4 3
+o	warren	n	3 4 1 2
+o	wart	n	1 3 2
+o	wash	n	2 7 1 3
+o	waste	v	2 1 4 6
+o	watch	v	2 1 4 5
+o	waterspout	n	2 1 3
+o	wave	v	2 3 1 4
+o	waver	v	1 4 2 3
+o	way	n	2 1 4 3
+o	weak	a	1 2 4 3
+o	weaken	v	1 2 4 5
+o	weakness	n	1 3 2 4
+o	wear	v	1 2 4 3
+o	web	n	1 3 2 5
+o	well	a	2 1 3
+o	western	a	1 2 4 3
+o	wheel	n	1 3 6 4
+o	whip	v	1 2 4 3
+o	whirl	v	1 2 4 3
+o	whiteness	n	3 2 1
+o	whole	a	1 2 4 3
+o	wicked	a	1 3 2 4
+o	wickedness	n	1 2 4 3
+o	wide	r	4 1 2 3
+o	wield	v	2 1
+o	wild	a	1 2 7 3
+o	win	n	2 1
+o	wind	v	2 1 3 4
+o	wink	n	3 2 1
+o	wink	v	1 3 2 4
+o	wire	n	1 3 4 2
+o	wish	n	1 2 4 3
+o	withdraw	v	1 3 2 4
+o	wither	v	2 1
+o	wolf	n	1 4 5 2
+o	wonder	n	2 1 3
+o	wonder	v	3 1 2
+o	wood	n	1 2 4 7
+o	woody	a	2 1 3
+o	word	n	1 2 4 5
+o	words	n	1 3 5 2
+o	work	n	2 1 3 7
+o	world	n	1 3 2 4
+o	worm	n	1 2 4 3
+o	worry	n	2 1
+o	worry	v	1 3 2 4
+o	worship	v	2 1 3
+o	worthy	a	1 3 2
+o	wound	n	1 2 4 3
+o	wrap	n	1 3 2
+o	wrap	v	1 3 2 4
+o	wrath	n	2 1
+o	wreck	n	2 1 4 3
+o	wring	v	1 2 4 3
+o	wrinkle	v	3 1 2 4
+o	yard	n	2 3 1 5
+o	yet	r	1 6 5 2
+o	yield	v	2 4 1 9
+o	yielding	n	2 1
+o	young	n	1 9 2 3

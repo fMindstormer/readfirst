@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from readfirst.course import build_course, rent_or_buy, rent_or_buy_rule, sessions_of, story_units, unlock_order, words_of
-from readfirst.dictionary import compile_de, compile_es, compile_fr, compile_fr_wiktionary, short
+from readfirst.dictionary import compile_glosses, read_ding, read_es, read_fr, read_wiktionary, short
 from readfirst.pack import pack_data, write_deck, write_reader
 from readfirst.text import analyze, split_clitics_es
 
@@ -124,15 +124,21 @@ def test_spanish_clitics():
 def test_dictionary_parsers(tmp_path):
     es = tmp_path / "es.data"
     es.write_text("_____\nperro\npos: n\n  meta: x\n  gloss: dog\n  gloss: (slang) lazy person\n_____\n"
-                  "su\npos: determiner\n  gloss: apocopic form of \"suyo\"\n_____\nsuyo\npos: pron\n  gloss: his, hers\n")
-    d = compile_es(es)
-    assert d["perro"].startswith("dog") and d["su"] == "his, hers"
+                  "su\npos: determiner\n  gloss: apocopic form of \"suyo\"\n_____\nsuyo\npos: determiner\n  gloss: his, hers\n"
+                  "_____\narrepentirse\npos: v\n  gloss: to repent\n    q: reflexive\n", encoding="utf-8")
+    raw = read_es(es)
+    assert raw["arrepentir"] == [("z", "to repent", "reflexive")]     # the lemma has no pronoun
+    d, _ = compile_glosses(raw)
+    assert d["perro"] == "n dog; lazy person" and d["su"] == "d his, hers"
     fr = tmp_path / "fr.tei"
-    fr.write_text("<entry><form><orth>chien</orth></form><sense><cit><quote>dog</quote></cit></sense></entry>")
-    assert compile_fr(fr)["chien"] == "dog"
+    fr.write_text("<entry><form><orth>chien</orth></form><sense><cit><quote>dog</quote></cit></sense></entry>", encoding="utf-8")
+    assert compile_glosses(read_fr(fr))[0]["chien"] == "x dog"
     de = tmp_path / "de"
-    de.write_text("Zimmer {n} /Zi./; Raum {m} | Zimmer {pl} :: room /rm/ | rooms\nZimmer {n} mit Frühstück :: bed and breakfast\n")
-    assert compile_de(de)["Zimmer"] == "room (das)"
+    de.write_text("Zimmer {n} /Zi./; Raum {m} | Zimmer {pl} :: room /rm/ | rooms\nZimmer {n} mit Frühstück :: bed and breakfast\n"
+                  "sich an jdn./etw. erinnern {vr} :: to remember sb./sth.\n", encoding="utf-8")
+    raw, articles = read_ding(de)
+    d, _ = compile_glosses(raw, None, articles)
+    assert d["Zimmer"] == "n room (das)" and d["erinnern"] == "z to remember"
     assert len(short(["a" * 50, "b" * 50])) <= 80
     wk = tmp_path / "fr.tsv"
     wk.write_text("avoir|eu|aura\t<i>noun</i><br><ol><li>asset, possession</li></ol><br><i>verb</i><br><ol><li>to have</li></ol>\n"
@@ -140,9 +146,14 @@ def test_dictionary_parsers(tmp_path):
                   "douce\t<i>adj</i><br><ol><li>feminine singular of doux</li></ol>\n"
                   "doux|douce\t<i>adj</i><br><ol><li>sweet</li><li>soft</li></ol>\n"
                   "mœurs\t<i>noun</i><br><ol><li>(plural only) mores, customs</li></ol>\n"
-                  "Paris\t<i>name</i><br><ol><li>Paris (capital of France)</li></ol>\n")
-    d = compile_fr_wiktionary(wk)
-    assert d["avoir"].startswith("to have")                # the verb before the noun homograph
-    assert d["château"] == "castle"                        # no half-open bracket
-    assert d["douce"] == d["doux"] == "sweet; soft"        # a form points to its word's meaning
-    assert d["moeurs"] == d["mœurs"] == "mores, customs"   # both spellings, qualifier dropped
+                  "s'évanouir\t<i>verb</i><br><ol><li>to faint</li></ol>\n"
+                  "Paris\t<i>name</i><br><ol><li>Paris (capital of France)</li></ol>\n", encoding="utf-8")
+    raw, forms = read_wiktionary(wk)
+    d, points = compile_glosses(raw)
+    assert d["avoir"] == "n asset, possession\nv to have"             # a line for each part of speech
+    assert forms["aura"] == ["avoir"]                                 # its inflections
+    assert d["château"] == "n castle"                                 # no half-open bracket
+    assert "douce" not in d and points["douce"] == ["doux"] and d["doux"] == "a sweet; soft"      # a form points to its word
+    assert d["mœurs"] == "n mores, customs"                           # qualifier dropped
+    assert d["évanouir"] == "z to faint"                              # filed without its pronoun
+    assert d["Paris"].startswith("n- Paris")                          # a name, after everything else
